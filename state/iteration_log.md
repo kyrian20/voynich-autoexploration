@@ -574,4 +574,4 @@
 
 2026-10-23 | Sin EXP nuevo: contraste BPE frente a último carácter para el mismo objetivo, pares y base. Incrementos Voynich −0,0103 a −0,0188 bits/par, intervalos pareados incluyen cero; César/Dante positivos. Control por bordes/longitud con escasa movilidad documentada, sin inferencia semántica. Snapshot reproducido localmente; autoauditoría completada antes de este registro. research/analysis/2026-10-23-subword-increment/REPORT.md.
 
-2026-11-29 | Diagnóstico exploratorio de sensibilidad foliar de daiin en ZL3b/ZL3a/IT2a: residuo de inicio positivo en los 76 folios B comunes (0,2217; 0,2217; 0,1990; bootstrap foliar 50.000), sin asignación semántica ni nuevo ID EXP. Script, JSON y límites: research/maintenance/2026-11-29-daiin-transcription-sensitivity.{py,json,md}.
+2026-11-29 | Diagnóstico exploratorio de sensibilidad foliar de daiin en ZL3b/ZL3a/IT2a: residuo de inicio positivo en los 76 folios B comunes (0,2217; 0,2217; 0,1990; bootstrap foliar 50.000), sin asignación semántica ni nuevo ID EXP. Script, JSON y límites: scripts/audit_daiin_transcription_sensitivity.py y research/maintenance/2026-11-29-daiin-transcription-sensitivity.{json,md}.
