@@ -1,0 +1,304 @@
+{
+  "analysis": "Folio-clustered transcription sensitivity of the exact-daiin line-initial residual",
+  "source_files": {
+    "ZL3b": {
+      "path": "eva_zl3b.txt",
+      "sha256": "bf5b6d4ac1e3a51b1847a9c388318d609020441ccd56984c901c32b09beccafc",
+      "bytes": 411671,
+      "parsed_lines": 5376
+    },
+    "ZL3a": {
+      "path": "zl3a.txt",
+      "sha256": "56419297682d338ff1a0a17f5ae251e3ee3e2c5bf05a62db04c5385ef30b36a2",
+      "bytes": 411710,
+      "parsed_lines": 5380
+    },
+    "IT2a": {
+      "path": "eva_it2a.txt",
+      "sha256": "7f27a8b0feed8f6de0a99900df6bf912dd1d295c38e5f830bac8b41c3f536fb5",
+      "bytes": 342104,
+      "parsed_lines": 5207
+    }
+  },
+  "tokenization": "Same simple ASCII lowercase token policy as EXP-590: remove IVTFF tags, brace spans and square-bracket spans, then match [a-z]+; exact token daiin only.",
+  "estimand": "For each physical folio with at least one daiin-bearing line, observed share of those lines starting with daiin minus the mean within-line exchangeability expectation count(daiin)/token_count; average residual equally across folios.",
+  "null_control": "Within each line, token order is exchangeable; this gives an expected initial probability count(daiin)/token_count. The control deliberately ignores order and is not a linguistic model.",
+  "bootstrap": {
+    "unit": "folio",
+    "replicates": 50000,
+    "seed": 20261129,
+    "ci": "two-sided percentile 95%; exploratory interval, not a confirmatory p-value"
+  },
+  "common_B_folios_across_all_transcriptions": 76,
+  "views": {
+    "ZL3b": {
+      "source_sha256": "bf5b6d4ac1e3a51b1847a9c388318d609020441ccd56984c901c32b09beccafc",
+      "source_bytes": 411671,
+      "parsed_nonempty_text_lines": 5376,
+      "all_A_target_bearing_folios": {
+        "folios": 109,
+        "target_bearing_lines": 423,
+        "target_occurrences": 502,
+        "observed_initial_lines": 60,
+        "expected_initial_lines_under_within_line_exchangeability": 70.46037840108173,
+        "line_weighted_residual": -0.024729026952911883,
+        "equal_folio_mean_residual": -0.008424401418700152,
+        "positive_folios": 37,
+        "zero_folios": 0,
+        "negative_folios": 72,
+        "bootstrap_replicates": 50000,
+        "bootstrap_seed": 20261129,
+        "equal_folio_mean_residual_ci95": [
+          -0.05100660309775029,
+          0.03748625197577916
+        ]
+      },
+      "all_B_target_bearing_folios": {
+        "folios": 77,
+        "target_bearing_lines": 283,
+        "target_occurrences": 314,
+        "observed_initial_lines": 91,
+        "expected_initial_lines_under_within_line_exchangeability": 33.263521428821434,
+        "line_weighted_residual": 0.2040158253398536,
+        "equal_folio_mean_residual": 0.21756113598521373,
+        "positive_folios": 48,
+        "zero_folios": 0,
+        "negative_folios": 29,
+        "bootstrap_replicates": 50000,
+        "bootstrap_seed": 20261129,
+        "equal_folio_mean_residual_ci95": [
+          0.14326588764530943,
+          0.29491146778477656
+        ]
+      },
+      "all_unknown_target_bearing_folios": {
+        "folios": 20,
+        "target_bearing_lines": 34,
+        "target_occurrences": 37,
+        "observed_initial_lines": 10,
+        "expected_initial_lines_under_within_line_exchangeability": 5.343622241098643,
+        "line_weighted_residual": 0.1369522870265105,
+        "equal_folio_mean_residual": 0.1358567486440435,
+        "positive_folios": 7,
+        "zero_folios": 0,
+        "negative_folios": 13,
+        "bootstrap_replicates": 50000,
+        "bootstrap_seed": 20261129,
+        "equal_folio_mean_residual_ci95": [
+          -0.0272731652299529,
+          0.31401142691214035
+        ]
+      },
+      "common_B_folios": {
+        "folios": 76,
+        "target_bearing_lines": 280,
+        "target_occurrences": 311,
+        "observed_initial_lines": 91,
+        "expected_initial_lines_under_within_line_exchangeability": 32.96367340450532,
+        "line_weighted_residual": 0.20727259498390957,
+        "equal_folio_mean_residual": 0.22173890542500208,
+        "positive_folios": 48,
+        "zero_folios": 0,
+        "negative_folios": 28,
+        "bootstrap_replicates": 50000,
+        "bootstrap_seed": 20261129,
+        "equal_folio_mean_residual_ci95": [
+          0.1467642769582486,
+          0.2999317425185195
+        ]
+      }
+    },
+    "ZL3a": {
+      "source_sha256": "56419297682d338ff1a0a17f5ae251e3ee3e2c5bf05a62db04c5385ef30b36a2",
+      "source_bytes": 411710,
+      "parsed_nonempty_text_lines": 5380,
+      "all_A_target_bearing_folios": {
+        "folios": 109,
+        "target_bearing_lines": 423,
+        "target_occurrences": 502,
+        "observed_initial_lines": 60,
+        "expected_initial_lines_under_within_line_exchangeability": 70.4881561788595,
+        "line_weighted_residual": -0.024794695458296684,
+        "equal_folio_mean_residual": -0.00846687508502703,
+        "positive_folios": 37,
+        "zero_folios": 0,
+        "negative_folios": 72,
+        "bootstrap_replicates": 50000,
+        "bootstrap_seed": 20261130,
+        "equal_folio_mean_residual_ci95": [
+          -0.0516512452896351,
+          0.037809720907461264
+        ]
+      },
+      "all_B_target_bearing_folios": {
+        "folios": 77,
+        "target_bearing_lines": 283,
+        "target_occurrences": 314,
+        "observed_initial_lines": 91,
+        "expected_initial_lines_under_within_line_exchangeability": 33.25757370710128,
+        "line_weighted_residual": 0.2040368420243771,
+        "equal_folio_mean_residual": 0.21756838367978798,
+        "positive_folios": 48,
+        "zero_folios": 0,
+        "negative_folios": 29,
+        "bootstrap_replicates": 50000,
+        "bootstrap_seed": 20261130,
+        "equal_folio_mean_residual_ci95": [
+          0.14324638862919276,
+          0.2952647045785857
+        ]
+      },
+      "all_unknown_target_bearing_folios": {
+        "folios": 20,
+        "target_bearing_lines": 34,
+        "target_occurrences": 37,
+        "observed_initial_lines": 10,
+        "expected_initial_lines_under_within_line_exchangeability": 5.342306451624959,
+        "line_weighted_residual": 0.13699098671691295,
+        "equal_folio_mean_residual": 0.1358896433808856,
+        "positive_folios": 7,
+        "zero_folios": 0,
+        "negative_folios": 13,
+        "bootstrap_replicates": 50000,
+        "bootstrap_seed": 20261130,
+        "equal_folio_mean_residual_ci95": [
+          -0.02624467353150549,
+          0.3103226132307486
+        ]
+      },
+      "common_B_folios": {
+        "folios": 76,
+        "target_bearing_lines": 280,
+        "target_occurrences": 311,
+        "observed_initial_lines": 91,
+        "expected_initial_lines_under_within_line_exchangeability": 32.957263148095066,
+        "line_weighted_residual": 0.20729548875680334,
+        "equal_folio_mean_residual": 0.2217482771449001,
+        "positive_folios": 48,
+        "zero_folios": 0,
+        "negative_folios": 28,
+        "bootstrap_replicates": 50000,
+        "bootstrap_seed": 20261130,
+        "equal_folio_mean_residual_ci95": [
+          0.1465640371438614,
+          0.2992666967553587
+        ]
+      }
+    },
+    "IT2a": {
+      "source_sha256": "7f27a8b0feed8f6de0a99900df6bf912dd1d295c38e5f830bac8b41c3f536fb5",
+      "source_bytes": 342104,
+      "parsed_nonempty_text_lines": 5207,
+      "all_A_target_bearing_folios": {
+        "folios": 108,
+        "target_bearing_lines": 433,
+        "target_occurrences": 512,
+        "observed_initial_lines": 59,
+        "expected_initial_lines_under_within_line_exchangeability": 75.32014200349238,
+        "line_weighted_residual": -0.03769085913046739,
+        "equal_folio_mean_residual": -0.01834287428679871,
+        "positive_folios": 38,
+        "zero_folios": 0,
+        "negative_folios": 70,
+        "bootstrap_replicates": 50000,
+        "bootstrap_seed": 20261131,
+        "equal_folio_mean_residual_ci95": [
+          -0.05920632311645883,
+          0.026054536278932953
+        ]
+      },
+      "all_B_target_bearing_folios": {
+        "folios": 76,
+        "target_bearing_lines": 285,
+        "target_occurrences": 316,
+        "observed_initial_lines": 88,
+        "expected_initial_lines_under_within_line_exchangeability": 34.435332722832726,
+        "line_weighted_residual": 0.18794620097251674,
+        "equal_folio_mean_residual": 0.19901468248657245,
+        "positive_folios": 46,
+        "zero_folios": 0,
+        "negative_folios": 30,
+        "bootstrap_replicates": 50000,
+        "bootstrap_seed": 20261131,
+        "equal_folio_mean_residual_ci95": [
+          0.12609401826963132,
+          0.2751049302322478
+        ]
+      },
+      "all_unknown_target_bearing_folios": {
+        "folios": 21,
+        "target_bearing_lines": 34,
+        "target_occurrences": 37,
+        "observed_initial_lines": 10,
+        "expected_initial_lines_under_within_line_exchangeability": 6.165341563515708,
+        "line_weighted_residual": 0.11278407166130272,
+        "equal_folio_mean_residual": 0.11377945886581721,
+        "positive_folios": 7,
+        "zero_folios": 0,
+        "negative_folios": 14,
+        "bootstrap_replicates": 50000,
+        "bootstrap_seed": 20261131,
+        "equal_folio_mean_residual_ci95": [
+          -0.056211908569173845,
+          0.2936307427269455
+        ]
+      },
+      "common_B_folios": {
+        "folios": 76,
+        "target_bearing_lines": 285,
+        "target_occurrences": 316,
+        "observed_initial_lines": 88,
+        "expected_initial_lines_under_within_line_exchangeability": 34.435332722832726,
+        "line_weighted_residual": 0.18794620097251674,
+        "equal_folio_mean_residual": 0.19901468248657245,
+        "positive_folios": 46,
+        "zero_folios": 0,
+        "negative_folios": 30,
+        "bootstrap_replicates": 50000,
+        "bootstrap_seed": 20261131,
+        "equal_folio_mean_residual_ci95": [
+          0.12609401826963132,
+          0.2751049302322478
+        ]
+      }
+    }
+  },
+  "paired_common_B_bootstrap": {
+    "replicates": 50000,
+    "seed": 20261229,
+    "mean_residual_ci95": {
+      "ZL3b": [
+        0.1463889359901418,
+        0.3000840282777058
+      ],
+      "ZL3a": [
+        0.1464053850859303,
+        0.300106966819332
+      ],
+      "IT2a": [
+        0.12671647995257446,
+        0.2750877657543701
+      ],
+      "ZL3a_minus_ZL3b": {
+        "paired_difference_ci95": [
+          0.0,
+          2.8115159694142022e-05
+        ]
+      },
+      "IT2a_minus_ZL3b": {
+        "paired_difference_ci95": [
+          -0.046708741984324724,
+          -0.0003170434953243
+        ]
+      }
+    }
+  },
+  "limitations": [
+    "The target daiin and positional question were selected after earlier exploratory analyses; no adjustment can undo that selection.",
+    "ZL3a, ZL3b and IT2a are alternative transcriptions of one manuscript, not independent witnesses or replications.",
+    "The within-line exchangeability null preserves each line's token multiset but ignores syntax, line construction and folio-level dependence.",
+    "The percentile bootstrap describes variation across observed folios; it does not establish a causal, grammatical or semantic role.",
+    "ASCII tokenization omits or alters uncertain readings and extended EVA codes according to the declared EXP-590 policy.",
+    "The source's internal reference-corpus KB is unavailable in this execution environment; this is a transcription-sensitivity diagnostic rather than a language-identification experiment."
+  ]
+}
