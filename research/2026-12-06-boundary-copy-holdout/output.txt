@@ -1,0 +1,12 @@
+eva_zl3b.txt train 17497 test 10097 test folios 27 q 0.0 matching 210 expected 333.72
+loss baseline/copy/general 2.80296 2.80296 2.726054
+folio-bootstrap 95% loss gain copy/general [(0.0, 0.0), (0.053709, 0.099683)]
+eva_it2a.txt train 18232 test 10456 test folios 27 q 0.0 matching 223 expected 337.99
+loss baseline/copy/general 2.834544 2.834544 2.766508
+folio-bootstrap 95% loss gain copy/general [(0.0, 0.0), (0.044049, 0.091145)]
+synthetic-q0.0.txt train 19075 test 7175 test folios 41 q 0.006 matching 904 expected 895.76
+loss baseline/copy/general 3.021908 3.021733 3.074565
+folio-bootstrap 95% loss gain copy/general [(-0.0004, 0.00073), (-0.060987, -0.044891)]
+synthetic-q0.1.txt train 19075 test 7175 test folios 41 q 0.102 matching 1514 expected 895.37
+loss baseline/copy/general 3.022087 2.976959 3.042385
+folio-bootstrap 95% loss gain copy/general [(0.036848, 0.053171), (-0.02906, -0.011499)]
