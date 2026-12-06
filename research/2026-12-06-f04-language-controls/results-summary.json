@@ -1,0 +1,61 @@
+{
+  "protocol": "20,000-slot deterministic SHA-256 line sample; exact P0 line-slot template; word-order corpora tokenized by Unicode letters; punctuation and source line breaks discarded",
+  "vms": {
+    "all_p0_lines": 3885,
+    "lines": 2366,
+    "valid_words": 19999,
+    "unused_slots": 1,
+    "selected_ids_sha256": "6e4796fb52ea103b6b32889907af2f5579c849ba266448ee37045be7c2e76b93",
+    "within_pairs": 16817,
+    "between_pairs": 1039,
+    "observed": {
+      "within_r": 0.16820146717053627,
+      "between_r": 0.018970140418771562,
+      "delta": 0.1492313267517647
+    }
+  },
+  "controls": {
+    "latin": {
+      "words_available": 20524,
+      "words_used": 19999,
+      "lines": 2366,
+      "within_pairs": 16817,
+      "between_pairs": 1039,
+      "observed": {
+        "within_r": 0.002773501232922366,
+        "between_r": -0.043232178652145875,
+        "delta": 0.04600567988506824
+      },
+      "line_composition_null": {
+        "iterations": 1999,
+        "seed": 20261207,
+        "mean_delta": -0.012365089364924559,
+        "p95_delta": 0.03812412674892461,
+        "maximum_delta": 0.09186084382697036,
+        "exceed": 54,
+        "plus_one_p": 0.0275
+      }
+    },
+    "italian": {
+      "words_available": 101998,
+      "words_used": 19999,
+      "lines": 2366,
+      "within_pairs": 16817,
+      "between_pairs": 1039,
+      "observed": {
+        "within_r": -0.1453820376506318,
+        "between_r": -0.1134194814806114,
+        "delta": -0.03196255617002039
+      },
+      "line_composition_null": {
+        "iterations": 1999,
+        "seed": 20261208,
+        "mean_delta": -0.0263870213302343,
+        "p95_delta": 0.023008496556260256,
+        "maximum_delta": 0.09139431173197334,
+        "exceed": 1144,
+        "plus_one_p": 0.5725
+      }
+    }
+  }
+}
