@@ -1,0 +1,179 @@
+{
+  "allowRepeats": true,
+  "recovery": [
+    {
+      "seed": 19,
+      "admissible": {
+        "total": 27645,
+        "uniqueCorrect": 27453,
+        "ambiguousIncludesCorrect": 192,
+        "absentOrWrong": 0
+      },
+      "relaxed": {
+        "total": 27645,
+        "uniqueCorrect": 15674,
+        "ambiguousIncludesCorrect": 11971,
+        "absentOrWrong": 0
+      }
+    },
+    {
+      "seed": 20261206,
+      "admissible": {
+        "total": 27645,
+        "uniqueCorrect": 27433,
+        "ambiguousIncludesCorrect": 212,
+        "absentOrWrong": 0
+      },
+      "relaxed": {
+        "total": 27645,
+        "uniqueCorrect": 15671,
+        "ambiguousIncludesCorrect": 11974,
+        "absentOrWrong": 0
+      }
+    },
+    {
+      "seed": 2706,
+      "admissible": {
+        "total": 27645,
+        "uniqueCorrect": 27445,
+        "ambiguousIncludesCorrect": 200,
+        "absentOrWrong": 0
+      },
+      "relaxed": {
+        "total": 27645,
+        "uniqueCorrect": 15687,
+        "ambiguousIncludesCorrect": 11958,
+        "absentOrWrong": 0
+      }
+    }
+  ],
+  "wholeManuscript": [
+    {
+      "n": 20934,
+      "value": 0.14588183188725412,
+      "nullMean": 0.053306390097155515,
+      "nullMax": 0.05795849927880308
+    },
+    {
+      "n": 24059,
+      "value": 0.1615302876085608,
+      "nullMean": 0.05315571318350573,
+      "nullMax": 0.058488870784088716
+    }
+  ],
+  "matchedScaffolds": [
+    {
+      "total": 10826,
+      "lines": 1519,
+      "last": "<f68r1.1,@P0>",
+      "manuscript": {
+        "n": 6995,
+        "value": 0.15295333622187215,
+        "nullMean": 0.09444610289320877,
+        "nullMax": 0.10145078040701001
+      },
+      "timm": {
+        "n": 7467,
+        "value": 0.03820487382028162,
+        "nullMean": 0.022612053758680705,
+        "nullMax": 0.026733193734607967
+      },
+      "naibbe": [
+        {
+          "n": 6567,
+          "value": 0.02322447724512043,
+          "nullMean": 0.02008469308823304,
+          "nullMax": 0.02385693144008515
+        },
+        {
+          "n": 6439,
+          "value": 0.025514241041179567,
+          "nullMean": 0.024096945847257405,
+          "nullMax": 0.02844780345145199
+        },
+        {
+          "n": 6475,
+          "value": 0.020699574433645035,
+          "nullMean": 0.019805984866695596,
+          "nullMax": 0.023812725583986356
+        }
+      ]
+    },
+    {
+      "total": 10830,
+      "lines": 1488,
+      "last": "<f66r.71,+P0>",
+      "manuscript": {
+        "n": 7967,
+        "value": 0.16116989369537507,
+        "nullMean": 0.09032770812639775,
+        "nullMax": 0.09816001913911616
+      },
+      "timm": {
+        "n": 8439,
+        "value": 0.037372232970011555,
+        "nullMean": 0.02446702657556678,
+        "nullMax": 0.029160733675317855
+      },
+      "naibbe": [
+        {
+          "n": 7426,
+          "value": 0.022044686995491548,
+          "nullMean": 0.01786327061688801,
+          "nullMax": 0.021232628596735477
+        },
+        {
+          "n": 7317,
+          "value": 0.021603420066501174,
+          "nullMean": 0.02161992996307709,
+          "nullMax": 0.025195319472986703
+        },
+        {
+          "n": 7334,
+          "value": 0.02014173954488912,
+          "nullMean": 0.0187907588780711,
+          "nullMax": 0.022770454745521904
+        }
+      ]
+    }
+  ],
+  "timmNativeAndCipherOnTimmLayout": {
+    "timm": {
+      "n": 9276,
+      "value": 0.027777861442750837,
+      "nullMean": 0.018142878761781035,
+      "nullMax": 0.023022458863477657
+    },
+    "tLines": 1200,
+    "tTokens": 10832,
+    "naibbe": [
+      {
+        "seed": 19,
+        "stats": {
+          "n": 8129,
+          "value": 0.019692127102975736,
+          "nullMean": 0.017018799725566813,
+          "nullMax": 0.02054274906606151
+        }
+      },
+      {
+        "seed": 20261206,
+        "stats": {
+          "n": 8031,
+          "value": 0.019026469710465694,
+          "nullMean": 0.016106919720408924,
+          "nullMax": 0.02190595360505249
+        }
+      },
+      {
+        "seed": 2706,
+        "stats": {
+          "n": 8078,
+          "value": 0.018685929888393918,
+          "nullMean": 0.017485617762516246,
+          "nullMax": 0.021007663331920095
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "seed": 19,
+    "total": 27645,
+    "uniqueCorrect": 27453,
+    "ambiguousIncludesCorrect": 192,
+    "absentOrWrong": 0
+  },
+  {
+    "seed": 20261206,
+    "total": 27645,
+    "uniqueCorrect": 27433,
+    "ambiguousIncludesCorrect": 212,
+    "absentOrWrong": 0
+  },
+  {
+    "seed": 2706,
+    "total": 27645,
+    "uniqueCorrect": 27445,
+    "ambiguousIncludesCorrect": 200,
+    "absentOrWrong": 0
+  }
+]
