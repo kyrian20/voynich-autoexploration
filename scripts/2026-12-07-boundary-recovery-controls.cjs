@@ -37,9 +37,9 @@ function splitCandidates(text, dictionary) {
   }
   return splits;
 }
-function classify(out, original, decoded, candidates) {
+function classify(out, expectedText, expectedCut, decoded, candidates) {
   out.n++;
-  if (decoded === original && candidates.includes(original.split("|")[0].length)) {
+  if (decoded === expectedText && candidates.includes(expectedCut)) {
     out[candidates.length === 1 ? "unique" : "ambiguous"]++;
   } else {
     out[candidates.length === 0 ? "zero" : candidates.length === 1 ? "wrongUnique" : "wrongAmbiguous"]++;
@@ -60,11 +60,11 @@ function analyze(spec) {
       const first = words[i - 1], second = words[i];
       const original = first + second;
       const directCandidates = splitCandidates(original, dictionary);
-      classify(result.direct, first + "|" + second, original, directCandidates);
+      classify(result.direct, original, first.length, original, directCandidates);
       const encrypted = shift(original, 7);
       const decoded = shift(encrypted, -7);
       const cipherCandidates = splitCandidates(decoded, dictionary);
-      classify(result.known_key_caesar, first + "|" + second, decoded, cipherCandidates);
+      classify(result.known_key_caesar, original, first.length, decoded, cipherCandidates);
     }
   }
   result.direct.unique_rate = result.direct.unique / result.direct.n;
