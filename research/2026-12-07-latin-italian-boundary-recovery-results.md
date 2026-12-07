@@ -1,6 +1,6 @@
 # Blind Latin/Italian boundary recovery — results (2026-12-07)
 
-Category: direct recovery controls; no EXP ID. Protocol frozen before evaluation in commit `c77f3e6f934a25cec5a97504716f535d7be273fe`. Code: [runner](../../scripts/2026-12-07-boundary-recovery-controls.cjs), Git blob `63d3d98b08431de433e67fdc8e36c52d2783956c`. Executed on the GitHub-fetched file contents in the JavaScript V8 tool runtime. Source blobs matched the protocol's pinned IDs.
+Category: direct recovery controls; no EXP ID. Protocol frozen before evaluation in commit `c77f3e6f934a25cec5a97504716f535d7be273fe`. Code: [runner](../../scripts/2026-12-07-boundary-recovery-controls.cjs), Git blob `a3cd875497e1026aaf1b81c202d362e48366be53`. Recalculated on the GitHub-fetched file contents in the JavaScript V8 tool runtime after correcting the runner's classification function. The committed Node.js runner passes `node --check`. Source blobs matched the protocol's pinned IDs.
 
 ## Results
 
