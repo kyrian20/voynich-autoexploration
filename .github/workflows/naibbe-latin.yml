@@ -1,0 +1,51 @@
+name: Naibbe Latin reproducibility
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/naibbe-latin.yml'
+permissions:
+  contents: read
+concurrency:
+  group: naibbe-latin
+  cancel-in-progress: false
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Fetch and verify source blobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p /tmp/naibbe
+          cd /tmp/naibbe
+          gh api repos/greshko/naibbe-cipher/git/blobs/5cd34fb81d80faf3b4d57dbf1719c05ffde25302 --jq .content | base64 -d > naibbe_tables.csv
+          gh api repos/PerseusDL/canonical-latinLit/git/blobs/6f47ddf62b02aeb268f3dd6fca1eb3761e7ca407 --jq .content | base64 -d > aeneid.full
+          gh api repos/PerseusDL/canonical-latinLit/git/blobs/8313007609bcfe2e37ddc1296ff958fc8e1f779f --jq .content | base64 -d > caesar.full
+          test "$(git hash-object naibbe_tables.csv)" = 5cd34fb81d80faf3b4d57dbf1719c05ffde25302
+          test "$(git hash-object aeneid.full)" = 6f47ddf62b02aeb268f3dd6fca1eb3761e7ca407
+          test "$(git hash-object caesar.full)" = 8313007609bcfe2e37ddc1296ff958fc8e1f779f
+          head -n 4000 aeneid.full > aeneid.xml
+          head -n 2000 caesar.full > caesar.xml
+      - name: Reproduce frozen control twice
+        run: |
+          set -eu
+          d=research/2026-12-16-naibbe-literal-latin
+          mkdir -p output
+          node --check "$d/run.js"
+          node "$d/run.js" /tmp/naibbe/naibbe_tables.csv /tmp/naibbe/aeneid.xml /tmp/naibbe/caesar.xml > output/result.json
+          node "$d/run.js" /tmp/naibbe/naibbe_tables.csv /tmp/naibbe/aeneid.xml /tmp/naibbe/caesar.xml > output/rerun.json
+          cmp output/result.json output/rerun.json
+          node -e 'const a=require("./output/result.json"),b=require("./"+process.argv[1]);require("node:assert/strict").deepEqual(a,b)' "$d/result.json"
+          sha256sum "$d/run.js" output/result.json /tmp/naibbe/*.xml /tmp/naibbe/*.csv > output/hashes.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: naibbe-latin-reproduction
+          path: output/
