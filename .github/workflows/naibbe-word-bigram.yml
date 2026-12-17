@@ -70,7 +70,7 @@ jobs:
                 for(let q=i+1;q<j;q++)evidence+=Math.log(1-boundaryProb(s,q));
                 if(j<s.length)evidence+=Math.log(boundaryProb(s,j));
                 const score=dp[i]+(f?Math.log(.99*f/N):unknown)+evidence;''')
-          start=s.index("  function segment(s){")
+          start=s.index("function segment(s){")
           end=s.index("  function rng(seed)",start)
           s=s[:start]+'''  const pairs=new Map(), prevCounts=new Map();
           for(const row of train){let prev="^";for(const word of row){inc(pairs,prev+"|"+word);inc(prevCounts,prev);prev=word}}
