@@ -1,0 +1,115 @@
+name: Naibbe Latin word bigram pilot
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/naibbe-word-bigram.yml'
+permissions:
+  contents: read
+concurrency:
+  group: naibbe-word-bigram
+  cancel-in-progress: false
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Fetch and verify source blobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p /tmp/naibbe
+          cd /tmp/naibbe
+          gh api repos/greshko/naibbe-cipher/git/blobs/5cd34fb81d80faf3b4d57dbf1719c05ffde25302 --jq .content | base64 -d > naibbe_tables.csv
+          gh api repos/PerseusDL/canonical-latinLit/git/blobs/6f47ddf62b02aeb268f3dd6fca1eb3761e7ca407 --jq .content | base64 -d > aeneid.full
+          gh api repos/PerseusDL/canonical-latinLit/git/blobs/8313007609bcfe2e37ddc1296ff958fc8e1f779f --jq .content | base64 -d > caesar.full
+          test "$(git hash-object naibbe_tables.csv)" = 5cd34fb81d80faf3b4d57dbf1719c05ffde25302
+          test "$(git hash-object aeneid.full)" = 6f47ddf62b02aeb268f3dd6fca1eb3761e7ca407
+          test "$(git hash-object caesar.full)" = 8313007609bcfe2e37ddc1296ff958fc8e1f779f
+          head -n 4000 aeneid.full > aeneid.xml
+          head -n 2000 caesar.full > caesar.xml
+      - name: Test randomized 50-50 blocking twice
+        run: |
+          set -eu
+          d=research/2026-12-16-naibbe-literal-latin
+          mkdir -p output
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path("research/2026-12-16-naibbe-literal-latin/run.js").read_text()
+          old='blocks=truth.match(/.{1,2}/g);'
+          assert s.count(old)==1
+          s=s.replace(old,'blocks=[]; for(let i=0;i<truth.length;){const n=enc()<0.5?1:2;blocks.push(truth.slice(i,i+n));i+=n;}')
+          # Fixed interpolation of local boundary evidence, trained only on Aeneid.
+          anchor='  function segment(s){'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,'''  const boundaryCounts=new Map();
+          for(const row of train){
+            const t=row.join(""), b=new Set(boundaries(row));
+            for(let i=1;i<t.length;i++)for(const k of [1,2]){
+              const key=k+":"+t.slice(Math.max(0,i-k),i)+"|"+t.slice(i,i+k);
+              const a=boundaryCounts.get(key)||[0,0];a[0]++;a[1]+=+b.has(i);boundaryCounts.set(key,a);
+            }
+          }
+          function boundaryProb(t,i){
+            let p=.2;
+            for(const k of [1,2]){
+              const a=boundaryCounts.get(k+":"+t.slice(Math.max(0,i-k),i)+"|"+t.slice(i,i+k))||[0,0];
+              p=(a[1]+10*p)/(a[0]+10);
+            }
+            return p;
+          }
+          function segment(s){''')
+          old='const score=dp[i]+(f?Math.log(.99*f/N):unknown);'
+          assert s.count(old)==1
+          s=s.replace(old,'''let evidence=0;
+                for(let q=i+1;q<j;q++)evidence+=Math.log(1-boundaryProb(s,q));
+                if(j<s.length)evidence+=Math.log(boundaryProb(s,j));
+                const score=dp[i]+(f?Math.log(.99*f/N):unknown)+evidence;''')
+          start=s.index("  function segment(s){")
+          end=s.index("  function rng(seed)",start)
+          s=s[:start]+'''  const pairs=new Map(), prevCounts=new Map();
+          for(const row of train){let prev="^";for(const word of row){inc(pairs,prev+"|"+word);inc(prevCounts,prev);prev=word}}
+          function segment(s){
+            const states=Array.from({length:s.length+1},()=>new Map());
+            states[0].set("^",{score:0,prev:null,word:"^"});
+            for(let i=0;i<s.length;i++){
+              const beam=[...states[i].values()].sort((a,b)=>b.score-a.score).slice(0,12);
+              let lp=0,evidence=0;
+              for(let j=i+1;j<=s.length&&j-i<=20;j++){
+                lp+=logChar(s[j-1]);
+                if(j>i+1)evidence+=Math.log(1-boundaryProb(s,j-1));
+                const w=s.slice(i,j), f=words.get(w)||0;
+                const base=f?.99*f/N:.01*.2*Math.pow(.8,j-i-1)*Math.exp(lp);
+                const edge=evidence+(j<s.length?Math.log(boundaryProb(s,j)):0);
+                for(const prev of beam){
+                  const prob=((pairs.get(prev.word+"|"+w)||0)+20*base)/((prevCounts.get(prev.word)||0)+20);
+                  const score=prev.score+Math.log(prob)+edge;
+                  const old=states[j].get(w);
+                  if(!old||score>old.score)states[j].set(w,{score,prev,word:w});
+                }
+              }
+            }
+            let best=[...states[s.length].values()].sort((a,b)=>b.score-a.score)[0], result=[];
+            while(best.prev){result.push(best.word);best=best.prev}
+            return result.reverse();
+          }
+          '''+s[end:]
+          s=s.replace("const base=f?.99*f/N:", "const base=f ? .99*f/N :")
+          Path("output/randomized.js").write_text(s)
+          PY
+          node --check output/randomized.js
+          node output/randomized.js /tmp/naibbe/naibbe_tables.csv /tmp/naibbe/aeneid.xml /tmp/naibbe/caesar.xml > output/result.json
+          node output/randomized.js /tmp/naibbe/naibbe_tables.csv /tmp/naibbe/aeneid.xml /tmp/naibbe/caesar.xml > output/rerun.json
+          cmp output/result.json output/rerun.json
+          node -e 'const a=require("./output/result.json");require("node:assert/strict").equal(a.results.length,3);console.log(JSON.stringify(a.results.map(r=>({seed:r.seed,metrics:r.metrics}))))'
+          sha256sum "$d/run.js" output/randomized.js output/result.json /tmp/naibbe/*.xml /tmp/naibbe/*.csv > output/hashes.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: naibbe-word-bigram-sensitivity
+          path: output/
