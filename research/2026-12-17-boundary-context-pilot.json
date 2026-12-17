@@ -1,0 +1,38 @@
+{
+  "category": "literal recovery",
+  "limitations": "Oracle letters; same author different works; no cipher or Voynich; exploratory fixed majority threshold; Perseus CC BY-SA 4.0",
+  "sources": [
+    {
+      "work": "Aeneid",
+      "blob": "6f47ddf62b02aeb268f3dd6fca1eb3761e7ca407"
+    },
+    {
+      "work": "Eclogues",
+      "blob": "28b4ec9a12ca70f09129c3e9db00f27e030c1311"
+    }
+  ],
+  "ranges": "1-1800 each; plain l tags only; lowercase NFD strip marks ASCII words",
+  "algorithm": "Count boundary and nonboundary at each internal gap for left/right contexts of 1,2,3 letters; predict boundary iff positive count exceeds negative count; unseen negative",
+  "train": 964,
+  "test": 826,
+  "models": {
+    "1": {
+      "tp": 1653,
+      "fp": 419,
+      "fn": 3122,
+      "f1": 0.4828391996494815
+    },
+    "2": {
+      "tp": 2007,
+      "fp": 680,
+      "fn": 2768,
+      "f1": 0.5379254891450014
+    },
+    "3": {
+      "tp": 313,
+      "fp": 38,
+      "fn": 4462,
+      "f1": 0.1221225126804526
+    }
+  }
+}
