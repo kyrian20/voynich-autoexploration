@@ -1,0 +1,421 @@
+{
+  "protocol": "Joint spaced character 4-gram decoder versus two-stage baseline; Caesar training, Livy held-out author",
+  "sourceRef": "ec4cd4eacc2fb15239e769bb45e8cc4770ee2412",
+  "tableRef": "5145f526b52741a6dca14201147f687e62c7162e",
+  "parameters": {
+    "nGram": 4,
+    "backoff": 5,
+    "beam": 64,
+    "noiseRates": [
+      0,
+      0.25,
+      0.5
+    ],
+    "seeds": [
+      19,
+      2706,
+      20261216
+    ],
+    "noiseSeedXor": "0x4e6f6973",
+    "trainingFirstLines": 2000,
+    "testFirstLines": 1500
+  },
+  "train": {
+    "rows": 535,
+    "letters": 81838,
+    "words": 13669
+  },
+  "test": {
+    "rows": 30,
+    "letters": 5328,
+    "words": 930,
+    "outOfVocabularyWords": 444
+  },
+  "noiseCounts": {
+    "0": {
+      "inserted": 0,
+      "deleted": 0
+    },
+    "0.25": {
+      "inserted": 9420,
+      "deleted": 2056
+    },
+    "0.5": {
+      "inserted": 18746,
+      "deleted": 3967
+    }
+  },
+  "results": {
+    "oracleLex": {
+      "runs": 30,
+      "letters": 5328,
+      "letterEdits": 0,
+      "exactLetters": 30,
+      "words": 930,
+      "wordEdits": 546,
+      "exactSpaced": 0,
+      "wordRefBounds": 900,
+      "wordPredBounds": 899,
+      "wordTrueBounds": 654,
+      "wordRefSpans": 930,
+      "wordPredSpans": 929,
+      "wordTrueSpans": 481,
+      "glyphRefBounds": 0,
+      "glyphPredBounds": 0,
+      "glyphTrueBounds": 0,
+      "examples": [
+        {
+          "ref": "facturusne operae pretium sim si a primordio urbis res populi romani perscripserim nec satis scio nec",
+          "pred": "factu rusn eo per aepretiumsimsia primo rdiourbis res populi romani per scripserimnec satis scionec"
+        },
+        {
+          "ref": "si sciam dicere ausim quippe qui cum veterem tum vulgatam esse rem videam dum novi semper scriptores aut in rebus certius aliquid allaturos se aut scribendi arte rudem vetustatem superaturos credunt utcumque erit",
+          "pred": "sisc iam dicere ausimquippe qui cum veteremtumvulga tam esse rem v id eam dum novis emperscripto res aut in rebus certius aliquid a l laturos se aut scribendiarterudemv et ustatemsup erat uroscredunt ut cum queerit"
+        }
+      ],
+      "letterError": 0,
+      "wordError": 0.5870967741935483,
+      "wordBoundaryF1": 0.7270705947748749,
+      "wordSpanF1": 0.5174825174825175,
+      "glyphBoundaryF1": null
+    },
+    "oracleLM": {
+      "runs": 30,
+      "letters": 5328,
+      "letterEdits": 0,
+      "exactLetters": 30,
+      "words": 930,
+      "wordEdits": 404,
+      "exactSpaced": 0,
+      "wordRefBounds": 900,
+      "wordPredBounds": 974,
+      "wordTrueBounds": 789,
+      "wordRefSpans": 930,
+      "wordPredSpans": 1004,
+      "wordTrueSpans": 638,
+      "glyphRefBounds": 0,
+      "glyphPredBounds": 0,
+      "glyphTrueBounds": 0,
+      "examples": [
+        {
+          "ref": "facturusne operae pretium sim si a primordio urbis res populi romani perscripserim nec satis scio nec",
+          "pred": "facturus ne operaepretium sim si aprim ordio urbis res populi romani perscripserim nec satis scio nec"
+        },
+        {
+          "ref": "si sciam dicere ausim quippe qui cum veterem tum vulgatam esse rem videam dum novi semper scriptores aut in rebus certius aliquid allaturos se aut scribendi arte rudem vetustatem superaturos credunt utcumque erit",
+          "pred": "si sciam dicere ausim qui ppe qui cumveterem tum vulgatam esse rem videam dum novis em perscriptores aut in rebus certius aliquid allaturos se aut scribendiarterudem vetu statem superaturos credunt ut cumque erit"
+        }
+      ],
+      "letterError": 0,
+      "wordError": 0.4344086021505376,
+      "wordBoundaryF1": 0.8420490928495198,
+      "wordSpanF1": 0.6597724922440538,
+      "glyphBoundaryF1": null
+    },
+    "baseline_0": {
+      "runs": 90,
+      "letters": 15984,
+      "letterEdits": 20,
+      "exactLetters": 80,
+      "words": 2790,
+      "wordEdits": 1644,
+      "exactSpaced": 0,
+      "wordRefBounds": 2700,
+      "wordPredBounds": 2694,
+      "wordTrueBounds": 1960,
+      "wordRefSpans": 2790,
+      "wordPredSpans": 2784,
+      "wordTrueSpans": 1437,
+      "glyphRefBounds": 7920,
+      "glyphPredBounds": 7920,
+      "glyphTrueBounds": 7920,
+      "examples": [
+        {
+          "ref": "facturusne operae pretium sim si a primordio urbis res populi romani perscripserim nec satis scio nec",
+          "pred": "factu rusn eo per aepretiumsimsia primo rdiourbis res populi romani per scripserimnec satis scionec"
+        },
+        {
+          "ref": "si sciam dicere ausim quippe qui cum veterem tum vulgatam esse rem videam dum novi semper scriptores aut in rebus certius aliquid allaturos se aut scribendi arte rudem vetustatem superaturos credunt utcumque erit",
+          "pred": "sisc iam dicere ausimquippe qui cum veteremtumvulga tam esse re at id eam dum novis emperscripto res aut in rebus certius aliquid a l laturos se aut scribendiarterudemv et ustatemsup erat uroscredunt ut cum queerit"
+        }
+      ],
+      "letterError": 0.0012512512512512512,
+      "wordError": 0.589247311827957,
+      "wordBoundaryF1": 0.7267334074898035,
+      "wordSpanF1": 0.5156081808396125,
+      "glyphBoundaryF1": 1
+    },
+    "twoStageLM_0": {
+      "runs": 90,
+      "letters": 15984,
+      "letterEdits": 20,
+      "exactLetters": 80,
+      "words": 2790,
+      "wordEdits": 1220,
+      "exactSpaced": 0,
+      "wordRefBounds": 2700,
+      "wordPredBounds": 2921,
+      "wordTrueBounds": 2362,
+      "wordRefSpans": 2790,
+      "wordPredSpans": 3011,
+      "wordTrueSpans": 1904,
+      "glyphRefBounds": 7920,
+      "glyphPredBounds": 7920,
+      "glyphTrueBounds": 7920,
+      "examples": [
+        {
+          "ref": "facturusne operae pretium sim si a primordio urbis res populi romani perscripserim nec satis scio nec",
+          "pred": "facturus ne operaepretium sim si aprim ordio urbis res populi romani perscripserim nec satis scio nec"
+        },
+        {
+          "ref": "si sciam dicere ausim quippe qui cum veterem tum vulgatam esse rem videam dum novi semper scriptores aut in rebus certius aliquid allaturos se aut scribendi arte rudem vetustatem superaturos credunt utcumque erit",
+          "pred": "si sciam dicere ausim qui ppe qui cumveterem tum vulgatam essereat id eam dum novis em perscriptores aut in rebus certius aliquid allaturos se aut scribendiarterudem vetu statem superaturos credunt ut cumque erit"
+        }
+      ],
+      "letterError": 0.0012512512512512512,
+      "wordError": 0.43727598566308246,
+      "wordBoundaryF1": 0.8404198541184843,
+      "wordSpanF1": 0.6564385450784348,
+      "glyphBoundaryF1": 1
+    },
+    "jointLM_0": {
+      "runs": 90,
+      "letters": 15984,
+      "letterEdits": 12,
+      "exactLetters": 84,
+      "words": 2790,
+      "wordEdits": 1219,
+      "exactSpaced": 0,
+      "wordRefBounds": 2700,
+      "wordPredBounds": 2927,
+      "wordTrueBounds": 2366,
+      "wordRefSpans": 2790,
+      "wordPredSpans": 3017,
+      "wordTrueSpans": 1911,
+      "glyphRefBounds": 7920,
+      "glyphPredBounds": 7920,
+      "glyphTrueBounds": 7920,
+      "examples": [
+        {
+          "ref": "facturusne operae pretium sim si a primordio urbis res populi romani perscripserim nec satis scio nec",
+          "pred": "facturus ne operaepretium sim si aprim ordio urbis res populi romani perscripserim nec satis scio nec"
+        },
+        {
+          "ref": "si sciam dicere ausim quippe qui cum veterem tum vulgatam esse rem videam dum novi semper scriptores aut in rebus certius aliquid allaturos se aut scribendi arte rudem vetustatem superaturos credunt utcumque erit",
+          "pred": "si sciam dicere ausim qui ppe qui cumveterem tum vulgatam esse rem videam dum novis em perscriptores aut in rebus certius aliquid allaturos se aut scribendiarterudem vetu statem superaturos credunt ut cumque erit"
+        }
+      ],
+      "letterError": 0.0007507507507507507,
+      "wordError": 0.43691756272401433,
+      "wordBoundaryF1": 0.840945441620757,
+      "wordSpanF1": 0.6581711727225762,
+      "glyphBoundaryF1": 1
+    },
+    "baseline_0.25": {
+      "runs": 90,
+      "letters": 15984,
+      "letterEdits": 167,
+      "exactLetters": 36,
+      "words": 2790,
+      "wordEdits": 1699,
+      "exactSpaced": 0,
+      "wordRefBounds": 2700,
+      "wordPredBounds": 2655,
+      "wordTrueBounds": 1914,
+      "wordRefSpans": 2790,
+      "wordPredSpans": 2745,
+      "wordTrueSpans": 1373,
+      "glyphRefBounds": 7920,
+      "glyphPredBounds": 7916,
+      "glyphTrueBounds": 7838,
+      "examples": [
+        {
+          "ref": "facturusne operae pretium sim si a primordio urbis res populi romani perscripserim nec satis scio nec",
+          "pred": "factu rusn eo per aepretiumsimsia primo rdiourbis res populi romani per scripserimnec satis scionec"
+        },
+        {
+          "ref": "si sciam dicere ausim quippe qui cum veterem tum vulgatam esse rem videam dum novi semper scriptores aut in rebus certius aliquid allaturos se aut scribendi arte rudem vetustatem superaturos credunt utcumque erit",
+          "pred": "sisc iam dicere ausimquippe qui cum veteremtumvulga tam esse re at id eam dum novis emperscripto res aut in rebus certius aliquid a l laturos se aut scribendiarterudemv et ustatemsup erat uroscredunt ut cum queerit"
+        }
+      ],
+      "letterError": 0.010447947947947948,
+      "wordError": 0.6089605734767025,
+      "wordBoundaryF1": 0.7148459383753502,
+      "wordSpanF1": 0.4961156278229449,
+      "glyphBoundaryF1": 0.9898964384945693
+    },
+    "twoStageLM_0.25": {
+      "runs": 90,
+      "letters": 15984,
+      "letterEdits": 167,
+      "exactLetters": 36,
+      "words": 2790,
+      "wordEdits": 1283,
+      "exactSpaced": 0,
+      "wordRefBounds": 2700,
+      "wordPredBounds": 2935,
+      "wordTrueBounds": 2340,
+      "wordRefSpans": 2790,
+      "wordPredSpans": 3025,
+      "wordTrueSpans": 1845,
+      "glyphRefBounds": 7920,
+      "glyphPredBounds": 7916,
+      "glyphTrueBounds": 7838,
+      "examples": [
+        {
+          "ref": "facturusne operae pretium sim si a primordio urbis res populi romani perscripserim nec satis scio nec",
+          "pred": "facturus ne operaepretium sim si aprim ordio urbis res populi romani perscripserim nec satis scio nec"
+        },
+        {
+          "ref": "si sciam dicere ausim quippe qui cum veterem tum vulgatam esse rem videam dum novi semper scriptores aut in rebus certius aliquid allaturos se aut scribendi arte rudem vetustatem superaturos credunt utcumque erit",
+          "pred": "si sciam dicere ausim qui ppe qui cumveterem tum vulgatam essereat id eam dum novis em perscriptores aut in rebus certius aliquid allaturos se aut scribendiarterudem vetu statem superaturos credunt ut cumque erit"
+        }
+      ],
+      "letterError": 0.010447947947947948,
+      "wordError": 0.4598566308243728,
+      "wordBoundaryF1": 0.8305235137533274,
+      "wordSpanF1": 0.6345657781599312,
+      "glyphBoundaryF1": 0.9898964384945693
+    },
+    "jointLM_0.25": {
+      "runs": 90,
+      "letters": 15984,
+      "letterEdits": 105,
+      "exactLetters": 51,
+      "words": 2790,
+      "wordEdits": 1233,
+      "exactSpaced": 0,
+      "wordRefBounds": 2700,
+      "wordPredBounds": 2938,
+      "wordTrueBounds": 2292,
+      "wordRefSpans": 2790,
+      "wordPredSpans": 3028,
+      "wordTrueSpans": 1833,
+      "glyphRefBounds": 7920,
+      "glyphPredBounds": 7926,
+      "glyphTrueBounds": 7882,
+      "examples": [
+        {
+          "ref": "facturusne operae pretium sim si a primordio urbis res populi romani perscripserim nec satis scio nec",
+          "pred": "facturus ne operaepretium sim si aprim ordio urbis res populi romani perscripserim nec satis scio nec"
+        },
+        {
+          "ref": "si sciam dicere ausim quippe qui cum veterem tum vulgatam esse rem videam dum novi semper scriptores aut in rebus certius aliquid allaturos se aut scribendi arte rudem vetustatem superaturos credunt utcumque erit",
+          "pred": "si sciam dicere ausim qui ut ne equi cumveterem tum vulgatam esse rem videam dum novis em perscriptores aut in rebus certius aliquid allaturos se aut scribendiarterudem vetu statem superaturos credunt ut cumque erit"
+        }
+      ],
+      "letterError": 0.006569069069069069,
+      "wordError": 0.44193548387096776,
+      "wordBoundaryF1": 0.8130542745654488,
+      "wordSpanF1": 0.6301134410450326,
+      "glyphBoundaryF1": 0.9948251924775968
+    },
+    "baseline_0.5": {
+      "runs": 90,
+      "letters": 15984,
+      "letterEdits": 217,
+      "exactLetters": 29,
+      "words": 2790,
+      "wordEdits": 1705,
+      "exactSpaced": 0,
+      "wordRefBounds": 2700,
+      "wordPredBounds": 2653,
+      "wordTrueBounds": 1913,
+      "wordRefSpans": 2790,
+      "wordPredSpans": 2743,
+      "wordTrueSpans": 1358,
+      "glyphRefBounds": 7920,
+      "glyphPredBounds": 7916,
+      "glyphTrueBounds": 7803,
+      "examples": [
+        {
+          "ref": "facturusne operae pretium sim si a primordio urbis res populi romani perscripserim nec satis scio nec",
+          "pred": "factu rusn eo per aepretiumsimsia primo rdiourbis res populi romani per scripserimnec satis scionec"
+        },
+        {
+          "ref": "si sciam dicere ausim quippe qui cum veterem tum vulgatam esse rem videam dum novi semper scriptores aut in rebus certius aliquid allaturos se aut scribendi arte rudem vetustatem superaturos credunt utcumque erit",
+          "pred": "sisc iam dicere ausimquippe qui cum veteremtumvulga tam esse re at id eam dum novis emperscripto res aut in rebus certius aliquid a l laturos se aut scribendiarterudemv et ustatemsup erat uroscredunt ut cum queerit"
+        }
+      ],
+      "letterError": 0.013576076076076075,
+      "wordError": 0.6111111111111112,
+      "wordBoundaryF1": 0.7147393984681487,
+      "wordSpanF1": 0.49087294415326227,
+      "glyphBoundaryF1": 0.9854761303359434
+    },
+    "twoStageLM_0.5": {
+      "runs": 90,
+      "letters": 15984,
+      "letterEdits": 217,
+      "exactLetters": 29,
+      "words": 2790,
+      "wordEdits": 1311,
+      "exactSpaced": 0,
+      "wordRefBounds": 2700,
+      "wordPredBounds": 2934,
+      "wordTrueBounds": 2327,
+      "wordRefSpans": 2790,
+      "wordPredSpans": 3024,
+      "wordTrueSpans": 1818,
+      "glyphRefBounds": 7920,
+      "glyphPredBounds": 7916,
+      "glyphTrueBounds": 7803,
+      "examples": [
+        {
+          "ref": "facturusne operae pretium sim si a primordio urbis res populi romani perscripserim nec satis scio nec",
+          "pred": "facturus ne operaepretium sim si aprim ordio urbis res populi romani perscripserim nec satis scio nec"
+        },
+        {
+          "ref": "si sciam dicere ausim quippe qui cum veterem tum vulgatam esse rem videam dum novi semper scriptores aut in rebus certius aliquid allaturos se aut scribendi arte rudem vetustatem superaturos credunt utcumque erit",
+          "pred": "si sciam dicere ausim qui ppe qui cumveterem tum vulgatam essereat id eam dum novis em perscriptores aut in rebus certius aliquid allaturos se aut scribendiarterudem vetu statem superaturos credunt ut cumque erit"
+        }
+      ],
+      "letterError": 0.013576076076076075,
+      "wordError": 0.4698924731182796,
+      "wordBoundaryF1": 0.8260560880369187,
+      "wordSpanF1": 0.6253869969040248,
+      "glyphBoundaryF1": 0.9854761303359434
+    },
+    "jointLM_0.5": {
+      "runs": 90,
+      "letters": 15984,
+      "letterEdits": 135,
+      "exactLetters": 46,
+      "words": 2790,
+      "wordEdits": 1244,
+      "exactSpaced": 0,
+      "wordRefBounds": 2700,
+      "wordPredBounds": 2941,
+      "wordTrueBounds": 2213,
+      "wordRefSpans": 2790,
+      "wordPredSpans": 3031,
+      "wordTrueSpans": 1760,
+      "glyphRefBounds": 7920,
+      "glyphPredBounds": 7930,
+      "glyphTrueBounds": 7869,
+      "examples": [
+        {
+          "ref": "facturusne operae pretium sim si a primordio urbis res populi romani perscripserim nec satis scio nec",
+          "pred": "facturus ne operaepretium sim si aprim ordio urbis res populi romani perscripserim nec satis scio nec"
+        },
+        {
+          "ref": "si sciam dicere ausim quippe qui cum veterem tum vulgatam esse rem videam dum novi semper scriptores aut in rebus certius aliquid allaturos se aut scribendi arte rudem vetustatem superaturos credunt utcumque erit",
+          "pred": "si sciam dicere ausim qui ut ne equi cumveterem tum vulgatam esse rem videam dum novis em perscriptores aut in rebus certius aliquid allaturos se aut scribendiarterudem vetu statem superaturos credunt ut cumque erit"
+        }
+      ],
+      "letterError": 0.008445945945945946,
+      "wordError": 0.44587813620071687,
+      "wordBoundaryF1": 0.7846126573302606,
+      "wordSpanF1": 0.604707095000859,
+      "glyphBoundaryF1": 0.9929337539432177
+    }
+  },
+  "limitations": [
+    "Toy cipher with known plaintext pair rule; decoder receives correct noise rate.",
+    "Same 30 texts across three seeds; no independence claim.",
+    "Oracle segmentation tested once per text; cipher recovery tested 90 times.",
+    "Joint algorithm beam approximation, not guaranteed maximum.",
+    "F1 uses absolute plaintext offsets and may penalize displacement; edit distances are separately reported.",
+    "No historical Voynich folios processed."
+  ]
+}
