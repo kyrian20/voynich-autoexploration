@@ -1,0 +1,50 @@
+name: Latin morphology oracle Tacitus
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/latin-morph-oracle.yml'
+      - 'research/2026-12-20-latin-morph-oracle/run.js'
+permissions:
+  contents: read
+concurrency:
+  group: latin-morph-oracle-tacitus
+  cancel-in-progress: false
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      # Perseus texts CC BY-SA 4.0: Caesar (Holmes 1914), Tacitus (Furneaux 1899–1900).
+      - name: Fetch and verify exact sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p /tmp/latin-morph
+          cd /tmp/latin-morph
+          gh api repos/PerseusDL/canonical-latinLit/git/blobs/8313007609bcfe2e37ddc1296ff958fc8e1f779f --jq .content | base64 -d > caesar.full
+          gh api repos/PerseusDL/canonical-latinLit/git/blobs/2c1cd209eee8bfec93ea621927c2f80197b702ff --jq .content | base64 -d > tacitus.xml
+          test "$(git hash-object caesar.full)" = 8313007609bcfe2e37ddc1296ff958fc8e1f779f
+          test "$(git hash-object tacitus.xml)" = 2c1cd209eee8bfec93ea621927c2f80197b702ff
+          head -n 6000 caesar.full > caesar.xml
+      - name: Reproduce frozen control twice and compare archived result
+        run: |
+          set -eu
+          d=research/2026-12-20-latin-morph-oracle
+          mkdir -p output
+          node --check "$d/run.js"
+          node "$d/run.js" /tmp/latin-morph/caesar.xml /tmp/latin-morph/tacitus.xml > output/result.json
+          node "$d/run.js" /tmp/latin-morph/caesar.xml /tmp/latin-morph/tacitus.xml > output/rerun.json
+          cmp output/result.json output/rerun.json
+          node -e 'const a=require("./output/result.json"),b=require("./"+process.argv[1]);require("node:assert/strict").deepEqual(a,b)' "$d/result.json"
+          sha256sum "$d/run.js" output/result.json /tmp/latin-morph/*.xml > output/hashes.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: latin-morph-oracle-tacitus
+          path: output/
