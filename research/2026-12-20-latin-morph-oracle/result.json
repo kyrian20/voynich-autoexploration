@@ -1,0 +1,419 @@
+{
+  "protocol": "Oracle Latin word segmentation, type spelling and learned stem-ending mixture; no ciphertext",
+  "versions": {
+    "corpus": "ec4cd4eacc2fb15239e769bb45e8cc4770ee2412",
+    "prior": "36e132a50204005901cf02a134f45355de86abb1"
+  },
+  "parameters": {
+    "trainingFirstLines": 6000,
+    "trainRows": 1600,
+    "devRows": 60,
+    "heldoutRows": 30,
+    "maxWordLength": 20,
+    "openMass": 0.2,
+    "stemFallback": 0.2,
+    "morphMix": 0.5,
+    "backoff": 5,
+    "contextCandidates": [
+      0,
+      5,
+      20
+    ],
+    "primaryGate": ">=0.05 absolute WER reduction vs spaced and >=0.05 three-word span F1 improvement; exact passages reported separately"
+  },
+  "train": {
+    "rows": 1600,
+    "words": 37918,
+    "letters": 231431,
+    "vocab": 8917,
+    "stems": 17725,
+    "suffixes": 1853
+  },
+  "dev": {
+    "rows": 60,
+    "words": 1406,
+    "author": "Caesar, subsequent disjoint passages"
+  },
+  "test": {
+    "rows": 30,
+    "author": "Tacitus, Agricola",
+    "words": 944,
+    "letters": 5886,
+    "oov": 423
+  },
+  "chosen": {
+    "name": "morph_u",
+    "kind": "morph",
+    "k": 0
+  },
+  "matched": {
+    "name": "spell_u",
+    "kind": "spell",
+    "k": 0
+  },
+  "devResults": {
+    "lex": {
+      "passages": 60,
+      "words": 1406,
+      "wordEdits": 354,
+      "exactPassages": 6,
+      "bRef": 1346,
+      "bPred": 1504,
+      "bTrue": 1311,
+      "wRef": 1406,
+      "wPred": 1564,
+      "wTrue": 1217,
+      "pRef": 1286,
+      "pPred": 1444,
+      "pTrue": 893,
+      "examples": [
+        {
+          "reference": "adiuvat rem proclinatam convictolitavis plebemque ad furorem impellit ut facinore admisso ad sanitatem reverti pudeat",
+          "predicted": "adiuvat rem pro clina tam convictolitavis plebem que ad furorem impellit ut facinore admisso ad sanitatem reverti pudeat"
+        },
+        {
+          "reference": "marcum aristium tribunum militum iter ad legionem facientem fide data ex oppido cabillono educunt idem facere cogunt eos qui negotiandi causa ibi constiterant",
+          "predicted": "marcum aristium tribunum militum iter ad legionem facientem fide data ex oppido c ab illo no educunt idem facere cogunt eos qui negotiandi causa ibi constiterant"
+        }
+      ],
+      "wordError": 0.25177809388335703,
+      "wordBoundaryF1": 0.92,
+      "wordSpanF1": 0.8195286195286196,
+      "threeWordSpanF1": 0.6542124542124542
+    },
+    "spaced": {
+      "passages": 60,
+      "words": 1406,
+      "wordEdits": 194,
+      "exactPassages": 15,
+      "bRef": 1346,
+      "bPred": 1362,
+      "bTrue": 1289,
+      "wRef": 1406,
+      "wPred": 1422,
+      "wTrue": 1255,
+      "pRef": 1286,
+      "pPred": 1302,
+      "pTrue": 991,
+      "examples": [
+        {
+          "reference": "adiuvat rem proclinatam convictolitavis plebemque ad furorem impellit ut facinore admisso ad sanitatem reverti pudeat",
+          "predicted": "adiuvatrem pro clinatam convictolitavis plebemque ad furorem impellit ut facinore admisso ad sanitatem reverti pudeat"
+        },
+        {
+          "reference": "marcum aristium tribunum militum iter ad legionem facientem fide data ex oppido cabillono educunt idem facere cogunt eos qui negotiandi causa ibi constiterant",
+          "predicted": "marcum aristium tribunum militum iter ad legionem facientem fide data ex oppido cab illo no educunt idem facere cogunt eos qui negotiandi causa ibi constiterant"
+        }
+      ],
+      "wordError": 0.1379800853485064,
+      "wordBoundaryF1": 0.9519940915805022,
+      "wordSpanF1": 0.8875530410183875,
+      "threeWordSpanF1": 0.7658423493044823
+    },
+    "spell_u": {
+      "passages": 60,
+      "words": 1406,
+      "wordEdits": 174,
+      "exactPassages": 14,
+      "bRef": 1346,
+      "bPred": 1402,
+      "bTrue": 1323,
+      "wRef": 1406,
+      "wPred": 1462,
+      "wTrue": 1299,
+      "pRef": 1286,
+      "pPred": 1342,
+      "pTrue": 1067,
+      "examples": [
+        {
+          "reference": "adiuvat rem proclinatam convictolitavis plebemque ad furorem impellit ut facinore admisso ad sanitatem reverti pudeat",
+          "predicted": "adiuvat rem pro clinatam convictolitavis plebem que ad furorem impellit ut facinore admisso ad sanitatem reverti pudeat"
+        },
+        {
+          "reference": "marcum aristium tribunum militum iter ad legionem facientem fide data ex oppido cabillono educunt idem facere cogunt eos qui negotiandi causa ibi constiterant",
+          "predicted": "marcum aristium tribunum militum iter ad legionem facientem fide data ex oppido cabillono educunt idem facere cogunt eos qui negotiandi causa ibi constiterant"
+        }
+      ],
+      "wordError": 0.12375533428165007,
+      "wordBoundaryF1": 0.962882096069869,
+      "wordSpanF1": 0.9058577405857741,
+      "threeWordSpanF1": 0.8120243531202436
+    },
+    "morph_u": {
+      "passages": 60,
+      "words": 1406,
+      "wordEdits": 107,
+      "exactPassages": 25,
+      "bRef": 1346,
+      "bPred": 1382,
+      "bTrue": 1332,
+      "wRef": 1406,
+      "wPred": 1442,
+      "wTrue": 1340,
+      "pRef": 1286,
+      "pPred": 1322,
+      "pTrue": 1146,
+      "examples": [
+        {
+          "reference": "adiuvat rem proclinatam convictolitavis plebemque ad furorem impellit ut facinore admisso ad sanitatem reverti pudeat",
+          "predicted": "adiuvat rem pro clinatam convictolitavis plebem que ad furorem impellit ut facinore admisso ad sanitatem reverti pudeat"
+        },
+        {
+          "reference": "marcum aristium tribunum militum iter ad legionem facientem fide data ex oppido cabillono educunt idem facere cogunt eos qui negotiandi causa ibi constiterant",
+          "predicted": "marcum aristium tribunum militum iter ad legionem facientem fide data ex oppido cabillono educunt idem facere cogunt eos qui negotiandi causa ibi constiterant"
+        }
+      ],
+      "wordError": 0.07610241820768136,
+      "wordBoundaryF1": 0.9765395894428153,
+      "wordSpanF1": 0.9410112359550562,
+      "threeWordSpanF1": 0.8788343558282209
+    },
+    "spell_b20": {
+      "passages": 60,
+      "words": 1406,
+      "wordEdits": 181,
+      "exactPassages": 15,
+      "bRef": 1346,
+      "bPred": 1375,
+      "bTrue": 1306,
+      "wRef": 1406,
+      "wPred": 1435,
+      "wTrue": 1278,
+      "pRef": 1286,
+      "pPred": 1315,
+      "pTrue": 1038,
+      "examples": [
+        {
+          "reference": "adiuvat rem proclinatam convictolitavis plebemque ad furorem impellit ut facinore admisso ad sanitatem reverti pudeat",
+          "predicted": "adiuvat rem pro clinatam convictolitavis plebem que ad furorem impellit ut facinore admisso ad sanitatem reverti pudeat"
+        },
+        {
+          "reference": "marcum aristium tribunum militum iter ad legionem facientem fide data ex oppido cabillono educunt idem facere cogunt eos qui negotiandi causa ibi constiterant",
+          "predicted": "marcum aristium tribunum militum iter ad legionem facientem fide data ex oppido cabillono educunt idem facere cogunt eos qui negotiandi causa ibi constiterant"
+        }
+      ],
+      "wordError": 0.1287339971550498,
+      "wordBoundaryF1": 0.9599411980889379,
+      "wordSpanF1": 0.8996832101372756,
+      "threeWordSpanF1": 0.798154555940023
+    },
+    "morph_b20": {
+      "passages": 60,
+      "words": 1406,
+      "wordEdits": 114,
+      "exactPassages": 26,
+      "bRef": 1346,
+      "bPred": 1364,
+      "bTrue": 1322,
+      "wRef": 1406,
+      "wPred": 1424,
+      "wTrue": 1327,
+      "pRef": 1286,
+      "pPred": 1304,
+      "pTrue": 1125,
+      "examples": [
+        {
+          "reference": "adiuvat rem proclinatam convictolitavis plebemque ad furorem impellit ut facinore admisso ad sanitatem reverti pudeat",
+          "predicted": "adiuvat rem pro clinatam convictolitavis plebem que ad furorem impellit ut facinore admisso ad sanitatem reverti pudeat"
+        },
+        {
+          "reference": "marcum aristium tribunum militum iter ad legionem facientem fide data ex oppido cabillono educunt idem facere cogunt eos qui negotiandi causa ibi constiterant",
+          "predicted": "marcum aristium tribunum militum iter ad legionem facientem fide data ex oppido cabillono educunt idem facere cogunt eos qui negotiandi causa ibi constiterant"
+        }
+      ],
+      "wordError": 0.08108108108108109,
+      "wordBoundaryF1": 0.9756457564575646,
+      "wordSpanF1": 0.937809187279152,
+      "threeWordSpanF1": 0.8687258687258688
+    },
+    "spell_b5": {
+      "passages": 60,
+      "words": 1406,
+      "wordEdits": 193,
+      "exactPassages": 19,
+      "bRef": 1346,
+      "bPred": 1357,
+      "bTrue": 1292,
+      "wRef": 1406,
+      "wPred": 1417,
+      "wTrue": 1259,
+      "pRef": 1286,
+      "pPred": 1297,
+      "pTrue": 1014,
+      "examples": [
+        {
+          "reference": "adiuvat rem proclinatam convictolitavis plebemque ad furorem impellit ut facinore admisso ad sanitatem reverti pudeat",
+          "predicted": "adiuvat rempro clinatam convictolitavis plebem que ad furorem impellit ut facinore admisso ad sanitatem reverti pudeat"
+        },
+        {
+          "reference": "marcum aristium tribunum militum iter ad legionem facientem fide data ex oppido cabillono educunt idem facere cogunt eos qui negotiandi causa ibi constiterant",
+          "predicted": "marcum aristium tribunum militum iter ad legionem facientem fide data ex oppido cabillono educunt idem facere cogunt eos qui negotiandi causa ibi constiterant"
+        }
+      ],
+      "wordError": 0.13726884779516357,
+      "wordBoundaryF1": 0.9559748427672956,
+      "wordSpanF1": 0.8919589089620971,
+      "threeWordSpanF1": 0.7851335656213705
+    },
+    "morph_b5": {
+      "passages": 60,
+      "words": 1406,
+      "wordEdits": 130,
+      "exactPassages": 28,
+      "bRef": 1346,
+      "bPred": 1344,
+      "bTrue": 1307,
+      "wRef": 1406,
+      "wPred": 1404,
+      "wTrue": 1304,
+      "pRef": 1286,
+      "pPred": 1284,
+      "pTrue": 1095,
+      "examples": [
+        {
+          "reference": "adiuvat rem proclinatam convictolitavis plebemque ad furorem impellit ut facinore admisso ad sanitatem reverti pudeat",
+          "predicted": "adiuvat remproclinatam convictolitavis plebem que ad furorem impellit ut facinore admisso ad sanitatem reverti pudeat"
+        },
+        {
+          "reference": "marcum aristium tribunum militum iter ad legionem facientem fide data ex oppido cabillono educunt idem facere cogunt eos qui negotiandi causa ibi constiterant",
+          "predicted": "marcum aristium tribunum militum iter ad legionem facientem fide data ex oppido cabillono educunt idem facere cogunt eos qui negotiandi causa ibi constiterant"
+        }
+      ],
+      "wordError": 0.09246088193456614,
+      "wordBoundaryF1": 0.9717472118959107,
+      "wordSpanF1": 0.9281138790035587,
+      "threeWordSpanF1": 0.8521400778210116
+    }
+  },
+  "testResults": {
+    "lex": {
+      "passages": 30,
+      "words": 944,
+      "wordEdits": 514,
+      "exactPassages": 0,
+      "bRef": 914,
+      "bPred": 964,
+      "bTrue": 720,
+      "wRef": 944,
+      "wPred": 994,
+      "wTrue": 536,
+      "pRef": 884,
+      "pPred": 934,
+      "pTrue": 249,
+      "examples": [
+        {
+          "reference": "clarorum virorum facta moresque posteris tradere antiquitus usitatum ne nostris quidem temporibus quamquam incuriosa suorum aetas omisit quotiens magna aliqua ac nobilis virtus vicit ac supergressa est vitium parvis magnisque civitatibus commune ignorantiam recti et invidiam",
+          "predicted": "clarorum virorum facta mo resque post eris tradere antiquitus usitatum ne nostris quidem temporibus quamquam in cur iosa suorum aetaso misit quotiens magna aliqua ac nobili s virtus vici tacsupergressaestv itium parvis magnisque civitatibus commune ign orant iam rectietinv id iam"
+        },
+        {
+          "reference": "sed apud priores ut agere digna memoratu pronum magisque in aperto erat ita celeberrimus quisque ingenio ad prodendam virtutis memoriam sine gratia aut ambitione bonae tantum conscientiae pretio ducebatur",
+          "predicted": "sed apud priores ut agere dignamemoratu pro num magisque in aperto erat ita celeberrimus quisque in genio ad prodenda m virtutis memoriam sine gratia aut ambitionebonae tantum conscientia e pretio ducebat ur"
+        }
+      ],
+      "wordError": 0.5444915254237288,
+      "wordBoundaryF1": 0.7667731629392971,
+      "wordSpanF1": 0.5531475748194015,
+      "threeWordSpanF1": 0.2739273927392739
+    },
+    "spaced": {
+      "passages": 30,
+      "words": 944,
+      "wordEdits": 326,
+      "exactPassages": 1,
+      "bRef": 914,
+      "bPred": 999,
+      "bTrue": 846,
+      "wRef": 944,
+      "wPred": 1029,
+      "wTrue": 719,
+      "pRef": 884,
+      "pPred": 969,
+      "pTrue": 454,
+      "examples": [
+        {
+          "reference": "clarorum virorum facta moresque posteris tradere antiquitus usitatum ne nostris quidem temporibus quamquam incuriosa suorum aetas omisit quotiens magna aliqua ac nobilis virtus vicit ac supergressa est vitium parvis magnisque civitatibus commune ignorantiam recti et invidiam",
+          "predicted": "c larorum virorum facta moresque posteris tradereantiquit usus itatum ne nostris quidem temporibus quam quam incurios a suorum aetas omisit quotiens magna aliqua ac nobilis virtus vicit ac super gressa est v itium parvis magnisque civitatibus commune ignorantiam recti et in vidiam"
+        },
+        {
+          "reference": "sed apud priores ut agere digna memoratu pronum magisque in aperto erat ita celeberrimus quisque ingenio ad prodendam virtutis memoriam sine gratia aut ambitione bonae tantum conscientiae pretio ducebatur",
+          "predicted": "sed apud priores ut agere digna memoratu pronum magisque in aperto erat ita celeberrimus quisque in genio ad prodendam virtutis memoriam sine gratia aut ambitione bona et antum conscientiae pretio ducebatur"
+        }
+      ],
+      "wordError": 0.3453389830508475,
+      "wordBoundaryF1": 0.8844746471510716,
+      "wordSpanF1": 0.728839330968069,
+      "threeWordSpanF1": 0.4900161899622234
+    },
+    "spellMatched": {
+      "passages": 30,
+      "words": 944,
+      "wordEdits": 350,
+      "exactPassages": 0,
+      "bRef": 914,
+      "bPred": 916,
+      "bTrue": 795,
+      "wRef": 944,
+      "wPred": 946,
+      "wTrue": 660,
+      "pRef": 884,
+      "pPred": 886,
+      "pTrue": 395,
+      "examples": [
+        {
+          "reference": "clarorum virorum facta moresque posteris tradere antiquitus usitatum ne nostris quidem temporibus quamquam incuriosa suorum aetas omisit quotiens magna aliqua ac nobilis virtus vicit ac supergressa est vitium parvis magnisque civitatibus commune ignorantiam recti et invidiam",
+          "predicted": "clarorum virorum facta moresque posteris tradere antiquitus usitatum ne nostris quidem temporibus quamquam incuriosa suorum aetaso misit quotiens magna aliqua ac nobilis virtus vicit ac supergressa est vitium parvis magnisque civitatibus commune ignorantiam recti et in vidiam"
+        },
+        {
+          "reference": "sed apud priores ut agere digna memoratu pronum magisque in aperto erat ita celeberrimus quisque ingenio ad prodendam virtutis memoriam sine gratia aut ambitione bonae tantum conscientiae pretio ducebatur",
+          "predicted": "sed apud priores ut agere dignamemoratu pronum magisque in aperto erat ita celeberrimus quisque ingenio ad prodendam virtutis memoriam sine gratia aut ambitionebonae tantum conscientia e pretio ducebatur"
+        }
+      ],
+      "wordError": 0.3707627118644068,
+      "wordBoundaryF1": 0.8688524590163934,
+      "wordSpanF1": 0.6984126984126984,
+      "threeWordSpanF1": 0.4463276836158192
+    },
+    "morphChosen": {
+      "passages": 30,
+      "words": 944,
+      "wordEdits": 247,
+      "exactPassages": 0,
+      "bRef": 914,
+      "bPred": 920,
+      "bTrue": 833,
+      "wRef": 944,
+      "wPred": 950,
+      "wTrue": 746,
+      "pRef": 884,
+      "pPred": 890,
+      "pTrue": 523,
+      "examples": [
+        {
+          "reference": "clarorum virorum facta moresque posteris tradere antiquitus usitatum ne nostris quidem temporibus quamquam incuriosa suorum aetas omisit quotiens magna aliqua ac nobilis virtus vicit ac supergressa est vitium parvis magnisque civitatibus commune ignorantiam recti et invidiam",
+          "predicted": "clarorum virorum facta moresque posteris tradere antiquitus usitatum ne nostris quidem temporibus quamquam incuriosa suorum aetaso misit quotiens magna aliqua ac nobilis virtus vicit ac supergressa est vitium parvis magnisque civitatibus commune ignorantiam recti et invidiam"
+        },
+        {
+          "reference": "sed apud priores ut agere digna memoratu pronum magisque in aperto erat ita celeberrimus quisque ingenio ad prodendam virtutis memoriam sine gratia aut ambitione bonae tantum conscientiae pretio ducebatur",
+          "predicted": "sed apud priores ut agere dignamemoratu pronum magisque in aperto erat ita celeberrimus quisque ingenio ad prodendam virtutis memoriam sine gratia aut ambitionebonae tantum conscientiae pretio ducebatur"
+        }
+      ],
+      "wordError": 0.2616525423728814,
+      "wordBoundaryF1": 0.9083969465648855,
+      "wordSpanF1": 0.7877507919746568,
+      "threeWordSpanF1": 0.5896279594137542
+    }
+  },
+  "primary": {
+    "improvement": 0.0836864406779661,
+    "phraseGain": 0.09961176945153083,
+    "passed": true
+  },
+  "limitations": [
+    "Statistical stem/ending proxy; not true linguistic morphology or lemmatization.",
+    "Oracle receives correct letters; no inference about the cipher.",
+    "No test hyperparameter selection; one new author, 30 passages, no uncertainty estimate.",
+    "Word length capped at 20; references may exceed it.",
+    "Word span and three-word span F1 use exact offsets and exact strings.",
+    "No Voynich folios or ciphertext evaluated."
+  ]
+}
