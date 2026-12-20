@@ -1,0 +1,54 @@
+name: Naibbe Sallust noisy-space transfer
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/naibbe-sallust-noisy-spaces.yml'
+      - 'research/2026-12-20-naibbe-sallust-noisy-spaces/run.js'
+permissions:
+  contents: read
+concurrency:
+  group: naibbe-sallust-noisy-spaces
+  cancel-in-progress: false
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      # Naibbe: MIT (greshko, 2025). Perseus canonical-latinLit: CC BY-SA 4.0
+      # by default; Greenough 1881 (Virgil), Ahlberg 1919 (Sallust).
+      # Immutable Git blobs correspond to the repository commits documented in result.json.
+      - name: Fetch and verify exact sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p /tmp/naibbe-sallust
+          cd /tmp/naibbe-sallust
+          gh api repos/greshko/naibbe-cipher/git/blobs/5cd34fb81d80faf3b4d57dbf1719c05ffde25302 --jq .content | base64 -d > tables.csv
+          gh api repos/PerseusDL/canonical-latinLit/git/blobs/6f47ddf62b02aeb268f3dd6fca1eb3761e7ca407 --jq .content | base64 -d > aeneid.full
+          gh api repos/PerseusDL/canonical-latinLit/git/blobs/24f549cff472edfc16ec452aa49766de53429f3c --jq .content | base64 -d > sallust.xml
+          test "$(git hash-object tables.csv)" = 5cd34fb81d80faf3b4d57dbf1719c05ffde25302
+          test "$(git hash-object aeneid.full)" = 6f47ddf62b02aeb268f3dd6fca1eb3761e7ca407
+          test "$(git hash-object sallust.xml)" = 24f549cff472edfc16ec452aa49766de53429f3c
+          head -n 4000 aeneid.full > aeneid.xml
+      - name: Repeat frozen control twice and compare archived result
+        run: |
+          set -eu
+          d=research/2026-12-20-naibbe-sallust-noisy-spaces
+          mkdir -p output
+          node --check "$d/run.js"
+          node "$d/run.js" /tmp/naibbe-sallust/tables.csv /tmp/naibbe-sallust/aeneid.xml /tmp/naibbe-sallust/sallust.xml > output/result.json
+          node "$d/run.js" /tmp/naibbe-sallust/tables.csv /tmp/naibbe-sallust/aeneid.xml /tmp/naibbe-sallust/sallust.xml > output/rerun.json
+          cmp output/result.json output/rerun.json
+          node -e 'const a=require("./output/result.json"),b=require("./"+process.argv[1]);require("node:assert/strict").deepEqual(a,b)' "$d/result.json"
+          sha256sum "$d/run.js" output/result.json /tmp/naibbe-sallust/tables.csv /tmp/naibbe-sallust/aeneid.xml /tmp/naibbe-sallust/sallust.xml > output/hashes.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: naibbe-sallust-noisy-spaces
+          path: output/
