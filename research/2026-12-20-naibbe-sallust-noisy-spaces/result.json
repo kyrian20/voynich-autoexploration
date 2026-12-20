@@ -1,0 +1,439 @@
+{
+  "protocol": "Naibbe simplified fixed-digraph transfer and symmetric interglyph space corruption",
+  "frozenBase": "8712063e93e63edf864a293d739ab2cc75293052",
+  "modelSource": "5145f526b52741a6dca14201147f687e62c7162e",
+  "corpusRef": "ec4cd4eacc2fb15239e769bb45e8cc4770ee2412",
+  "training": {
+    "work": "Vergil Aeneid",
+    "rows": 1500,
+    "letters": 55634,
+    "words": 9419
+  },
+  "test": {
+    "work": "Sallust Catilina, first 30 eligible sections",
+    "rows": 30,
+    "letters": 3695,
+    "words": 646
+  },
+  "seeds": [
+    19,
+    2706,
+    20261216
+  ],
+  "spaceFlipRates": [
+    0,
+    0.1,
+    0.25,
+    0.5
+  ],
+  "results": {
+    "uniform": {
+      "runs": 90,
+      "letters": 11085,
+      "letterEdits": 98,
+      "exactLetters": 54,
+      "refWords": 1938,
+      "wordEdits": 1204,
+      "exactWords": 0,
+      "refGlyphBounds": 5472,
+      "predGlyphBounds": 5472,
+      "correctGlyphBounds": 5472,
+      "refWordBounds": 1848,
+      "predWordBounds": 1759,
+      "correctWordBounds": 1245,
+      "refWordSpans": 1938,
+      "predWordSpans": 1849,
+      "correctWordSpans": 889,
+      "ambiguousBlocks": 102,
+      "correctAmbiguousBlocks": 53,
+      "deletedSpaces": 0,
+      "insertedSpaces": 0,
+      "examples": [
+        {
+          "referenceWords": "omnis homines qui sese student praestare ceteris animalibus summa ope niti decet ne vitam silentio transeant veluti pecora quae natura prona atque ventri oboedientia finxit",
+          "decodedWords": "omnis homines qui sese studentpraestarec et erisanimalibus summa openitidecetne vitam silent iotranseant veluti pecora quae naturaprona atque ventrioboedientiaf in xit",
+          "exactLetters": true
+        },
+        {
+          "referenceWords": "sed nostra omnis vis in animo et corpore sita est animi imperio corporis servitio magis utimur alterum nobis cum dis alterum cum beluis commune est",
+          "decodedWords": "sed nos tra omnis vis in animo et corpore sit a est animi imperio corporisservitio magis utimuralterum nobis cum dis alte rumcupteluiscommune est",
+          "exactLetters": false
+        }
+      ],
+      "letterErrorRate": 0.008840775823184483,
+      "wordErrorRate": 0.6212590299277606,
+      "glyphBoundaryF1": 1,
+      "wordBoundaryF1": 0.6903243692819517,
+      "wordSpanF1": 0.46950092421441775,
+      "ambiguousAccuracy": 0.5196078431372549
+    },
+    "weightedKnown": {
+      "runs": 90,
+      "letters": 11085,
+      "letterEdits": 70,
+      "exactLetters": 60,
+      "refWords": 1938,
+      "wordEdits": 1195,
+      "exactWords": 0,
+      "refGlyphBounds": 5472,
+      "predGlyphBounds": 5472,
+      "correctGlyphBounds": 5472,
+      "refWordBounds": 1848,
+      "predWordBounds": 1760,
+      "correctWordBounds": 1250,
+      "refWordSpans": 1938,
+      "predWordSpans": 1850,
+      "correctWordSpans": 895,
+      "ambiguousBlocks": 102,
+      "correctAmbiguousBlocks": 67,
+      "deletedSpaces": 0,
+      "insertedSpaces": 0,
+      "examples": [
+        {
+          "referenceWords": "omnis homines qui sese student praestare ceteris animalibus summa ope niti decet ne vitam silentio transeant veluti pecora quae natura prona atque ventri oboedientia finxit",
+          "decodedWords": "omnis homines qui sese studentpraestarec et erisanimalibus summa openitidecetne vitam silent iotranseant veluti pecora quae naturaprona atque ventrioboedientiaf in xit",
+          "exactLetters": true
+        },
+        {
+          "referenceWords": "sed nostra omnis vis in animo et corpore sita est animi imperio corporis servitio magis utimur alterum nobis cum dis alterum cum beluis commune est",
+          "decodedWords": "sed nos tra omnis vis in animo et corpore sit a est animi imperio corporisservitio magis utimuralterum nobis cum dis alte rumcupteluiscommune est",
+          "exactLetters": false
+        }
+      ],
+      "letterErrorRate": 0.006314839873703203,
+      "wordErrorRate": 0.6166150670794633,
+      "glyphBoundaryF1": 1,
+      "wordBoundaryF1": 0.6929046563192904,
+      "wordSpanF1": 0.47254487856388594,
+      "ambiguousAccuracy": 0.6568627450980392
+    },
+    "linguisticKnown": {
+      "runs": 90,
+      "letters": 11085,
+      "letterEdits": 16,
+      "exactLetters": 82,
+      "refWords": 1938,
+      "wordEdits": 1185,
+      "exactWords": 0,
+      "refGlyphBounds": 5472,
+      "predGlyphBounds": 5472,
+      "correctGlyphBounds": 5472,
+      "refWordBounds": 1848,
+      "predWordBounds": 1788,
+      "correctWordBounds": 1268,
+      "refWordSpans": 1938,
+      "predWordSpans": 1878,
+      "correctWordSpans": 914,
+      "ambiguousBlocks": 102,
+      "correctAmbiguousBlocks": 94,
+      "deletedSpaces": 0,
+      "insertedSpaces": 0,
+      "examples": [
+        {
+          "referenceWords": "omnis homines qui sese student praestare ceteris animalibus summa ope niti decet ne vitam silentio transeant veluti pecora quae natura prona atque ventri oboedientia finxit",
+          "decodedWords": "omnis homines qui sese studentpraestarec et erisanimalibus summa openitidecetne vitam silent iotranseant veluti pecora quae naturaprona atque ventrioboedientiaf in xit",
+          "exactLetters": true
+        },
+        {
+          "referenceWords": "sed nostra omnis vis in animo et corpore sita est animi imperio corporis servitio magis utimur alterum nobis cum dis alterum cum beluis commune est",
+          "decodedWords": "sed nos tra omnis vis in animo et corpore sit a est animi imperio corporisservitio magis utimuralterum nobis cum dis alte rumcumbeluiscommune est",
+          "exactLetters": true
+        }
+      ],
+      "letterErrorRate": 0.0014433919711321606,
+      "wordErrorRate": 0.6114551083591331,
+      "glyphBoundaryF1": 1,
+      "wordBoundaryF1": 0.6974697469746974,
+      "wordSpanF1": 0.4790356394129979,
+      "ambiguousAccuracy": 0.9215686274509803
+    },
+    "oracle": {
+      "runs": 90,
+      "letters": 11085,
+      "letterEdits": 0,
+      "exactLetters": 90,
+      "refWords": 1938,
+      "wordEdits": 1173,
+      "exactWords": 0,
+      "refGlyphBounds": 5472,
+      "predGlyphBounds": 5472,
+      "correctGlyphBounds": 5472,
+      "refWordBounds": 1848,
+      "predWordBounds": 1791,
+      "correctWordBounds": 1275,
+      "refWordSpans": 1938,
+      "predWordSpans": 1881,
+      "correctWordSpans": 924,
+      "ambiguousBlocks": 102,
+      "correctAmbiguousBlocks": 102,
+      "deletedSpaces": 0,
+      "insertedSpaces": 0,
+      "examples": [
+        {
+          "referenceWords": "omnis homines qui sese student praestare ceteris animalibus summa ope niti decet ne vitam silentio transeant veluti pecora quae natura prona atque ventri oboedientia finxit",
+          "decodedWords": "omnis homines qui sese studentpraestarec et erisanimalibus summa openitidecetne vitam silent iotranseant veluti pecora quae naturaprona atque ventrioboedientiaf in xit",
+          "exactLetters": true
+        },
+        {
+          "referenceWords": "sed nostra omnis vis in animo et corpore sita est animi imperio corporis servitio magis utimur alterum nobis cum dis alterum cum beluis commune est",
+          "decodedWords": "sed nos tra omnis vis in animo et corpore sit a est animi imperio corporisservitio magis utimuralterum nobis cum dis alte rumcumbeluiscommune est",
+          "exactLetters": true
+        }
+      ],
+      "letterErrorRate": 0,
+      "wordErrorRate": 0.6052631578947368,
+      "glyphBoundaryF1": 1,
+      "wordBoundaryF1": 0.7007419620774938,
+      "wordSpanF1": 0.4838963079340141,
+      "ambiguousAccuracy": 1
+    },
+    "weighted_0.1": {
+      "runs": 90,
+      "letters": 11085,
+      "letterEdits": 366,
+      "exactLetters": 25,
+      "refWords": 1938,
+      "wordEdits": 1238,
+      "exactWords": 0,
+      "refGlyphBounds": 5472,
+      "predGlyphBounds": 5524,
+      "correctGlyphBounds": 5388,
+      "refWordBounds": 1848,
+      "predWordBounds": 1733,
+      "correctWordBounds": 876,
+      "refWordSpans": 1938,
+      "predWordSpans": 1823,
+      "correctWordSpans": 577,
+      "ambiguousBlocks": 0,
+      "correctAmbiguousBlocks": 0,
+      "deletedSpaces": 591,
+      "insertedSpaces": 2600,
+      "examples": [
+        {
+          "referenceWords": "omnis homines qui sese student praestare ceteris animalibus summa ope niti decet ne vitam silentio transeant veluti pecora quae natura prona atque ventri oboedientia finxit",
+          "decodedWords": "omnis homines qui sese studentpraestarec et eriuznimalibus summa opeetdntidecetne vitam silent iotranseant veluti pecora nmisaenaturaprona atque ventrioboedientiaf in xit",
+          "exactLetters": false
+        },
+        {
+          "referenceWords": "sed nostra omnis vis in animo et corpore sita est animi imperio corporis servitio magis utimur alterum nobis cum dis alterum cum beluis commune est",
+          "decodedWords": "sed nos tra omnis vis in animo et corpore zmteta est animi imperio corporisservitio magis utimuralterum nobis cum dis alte rumcupteluiscommune est",
+          "exactLetters": false
+        }
+      ],
+      "letterErrorRate": 0.03301759133964818,
+      "wordErrorRate": 0.6388028895768834,
+      "glyphBoundaryF1": 0.9799927246271372,
+      "wordBoundaryF1": 0.4892488131806758,
+      "wordSpanF1": 0.30683328901887796,
+      "ambiguousAccuracy": null
+    },
+    "linguistic_0.1": {
+      "runs": 90,
+      "letters": 11085,
+      "letterEdits": 53,
+      "exactLetters": 68,
+      "refWords": 1938,
+      "wordEdits": 1192,
+      "exactWords": 0,
+      "refGlyphBounds": 5472,
+      "predGlyphBounds": 5471,
+      "correctGlyphBounds": 5451,
+      "refWordBounds": 1848,
+      "predWordBounds": 1787,
+      "correctWordBounds": 1257,
+      "refWordSpans": 1938,
+      "predWordSpans": 1877,
+      "correctWordSpans": 900,
+      "ambiguousBlocks": 0,
+      "correctAmbiguousBlocks": 0,
+      "deletedSpaces": 591,
+      "insertedSpaces": 2600,
+      "examples": [
+        {
+          "referenceWords": "omnis homines qui sese student praestare ceteris animalibus summa ope niti decet ne vitam silentio transeant veluti pecora quae natura prona atque ventri oboedientia finxit",
+          "decodedWords": "omnis homines qui sese studentpraestarec et erisanimalibus summa openitidecetne vitam silent iotranseant veluti pecora quae naturaprona atque ventrioboedientiaf in xit",
+          "exactLetters": true
+        },
+        {
+          "referenceWords": "sed nostra omnis vis in animo et corpore sita est animi imperio corporis servitio magis utimur alterum nobis cum dis alterum cum beluis commune est",
+          "decodedWords": "sed nos tra omnis vis in animo et corpore sit a est animi imperio corporisservitio magis utimuralterum nobis cum dis alte rumcumbeluiscommune est",
+          "exactLetters": true
+        }
+      ],
+      "letterErrorRate": 0.004781235904375282,
+      "wordErrorRate": 0.6150670794633643,
+      "glyphBoundaryF1": 0.9962533126199397,
+      "wordBoundaryF1": 0.6916093535075654,
+      "wordSpanF1": 0.47182175622542594,
+      "ambiguousAccuracy": null
+    },
+    "weighted_0.25": {
+      "runs": 90,
+      "letters": 11085,
+      "letterEdits": 613,
+      "exactLetters": 10,
+      "refWords": 1938,
+      "wordEdits": 1283,
+      "exactWords": 0,
+      "refGlyphBounds": 5472,
+      "predGlyphBounds": 5524,
+      "correctGlyphBounds": 5249,
+      "refWordBounds": 1848,
+      "predWordBounds": 1695,
+      "correctWordBounds": 868,
+      "refWordSpans": 1938,
+      "predWordSpans": 1785,
+      "correctWordSpans": 566,
+      "ambiguousBlocks": 0,
+      "correctAmbiguousBlocks": 0,
+      "deletedSpaces": 1420,
+      "insertedSpaces": 6548,
+      "examples": [
+        {
+          "referenceWords": "omnis homines qui sese student praestare ceteris animalibus summa ope niti decet ne vitam silentio transeant veluti pecora quae natura prona atque ventri oboedientia finxit",
+          "decodedWords": "omnis homines qui sese studaltpraestarec et eriuznimalibus summa openitidecetne vitam silent iotranseant veluti pecora noaenaturaprona atque ventrioboedientiaf in xit",
+          "exactLetters": false
+        },
+        {
+          "referenceWords": "sed nostra omnis vis in animo et corpore sita est animi imperio corporis servitio magis utimur alterum nobis cum dis alterum cum beluis commune est",
+          "decodedWords": "sed nos tra omnis vis in animo et corpore zmteta est animi imperio corncrisservitio magis utimuralterum nobis cum dibalterumcu pteluiscommunicst",
+          "exactLetters": false
+        }
+      ],
+      "letterErrorRate": 0.0552999548940009,
+      "wordErrorRate": 0.6620227038183695,
+      "glyphBoundaryF1": 0.9547108039287013,
+      "wordBoundaryF1": 0.4899802427321479,
+      "wordSpanF1": 0.30405586892291164,
+      "ambiguousAccuracy": null
+    },
+    "linguistic_0.25": {
+      "runs": 90,
+      "letters": 11085,
+      "letterEdits": 134,
+      "exactLetters": 46,
+      "refWords": 1938,
+      "wordEdits": 1217,
+      "exactWords": 0,
+      "refGlyphBounds": 5472,
+      "predGlyphBounds": 5470,
+      "correctGlyphBounds": 5405,
+      "refWordBounds": 1848,
+      "predWordBounds": 1776,
+      "correctWordBounds": 1207,
+      "refWordSpans": 1938,
+      "predWordSpans": 1866,
+      "correctWordSpans": 849,
+      "ambiguousBlocks": 0,
+      "correctAmbiguousBlocks": 0,
+      "deletedSpaces": 1420,
+      "insertedSpaces": 6548,
+      "examples": [
+        {
+          "referenceWords": "omnis homines qui sese student praestare ceteris animalibus summa ope niti decet ne vitam silentio transeant veluti pecora quae natura prona atque ventri oboedientia finxit",
+          "decodedWords": "omnis homines qui sese studentpraestarec et erisanimalibus summa openitidecetne vitam silent iotranseant veluti pecora noaenaturaprona atque ventrioboedientiaf in xit",
+          "exactLetters": false
+        },
+        {
+          "referenceWords": "sed nostra omnis vis in animo et corpore sita est animi imperio corporis servitio magis utimur alterum nobis cum dis alterum cum beluis commune est",
+          "decodedWords": "sed nos tra omnis vis in animo et corpore sit a est animi imperio corporisservitio magis utimuralterum nobis cum dis alte rumcumbeluiscommu ex ast",
+          "exactLetters": false
+        }
+      ],
+      "letterErrorRate": 0.012088407758231844,
+      "wordErrorRate": 0.6279669762641898,
+      "glyphBoundaryF1": 0.9879363918844818,
+      "wordBoundaryF1": 0.6661147902869757,
+      "wordSpanF1": 0.44637223974763407,
+      "ambiguousAccuracy": null
+    },
+    "weighted_0.5": {
+      "runs": 90,
+      "letters": 11085,
+      "letterEdits": 638,
+      "exactLetters": 5,
+      "refWords": 1938,
+      "wordEdits": 1296,
+      "exactWords": 0,
+      "refGlyphBounds": 5472,
+      "predGlyphBounds": 5478,
+      "correctGlyphBounds": 5183,
+      "refWordBounds": 1848,
+      "predWordBounds": 1624,
+      "correctWordBounds": 1029,
+      "refWordSpans": 1938,
+      "predWordSpans": 1714,
+      "correctWordSpans": 677,
+      "ambiguousBlocks": 0,
+      "correctAmbiguousBlocks": 0,
+      "deletedSpaces": 2777,
+      "insertedSpaces": 12923,
+      "examples": [
+        {
+          "referenceWords": "omnis homines qui sese student praestare ceteris animalibus summa ope niti decet ne vitam silentio transeant veluti pecora quae natura prona atque ventri oboedientia finxit",
+          "decodedWords": "omnis homines qui sese studentpraestarec et eriuznimalibus summa openitidecetne vitam silent iotranseant veluti pecora noaenaturaprona atque ventrioboedientiaf in xit",
+          "exactLetters": false
+        },
+        {
+          "referenceWords": "sed nostra omnis vis in animo et corpore sita est animi imperio corporis servitio magis utimur alterum nobis cum dis alterum cum beluis commune est",
+          "decodedWords": "sed nos tra omnis vis in animo et corpdilsita est animi iq per iocorporisservitio magis utimuralterum nobis cum dib alte rumcupteluiscommune est",
+          "exactLetters": false
+        }
+      ],
+      "letterErrorRate": 0.057555254848894906,
+      "wordErrorRate": 0.6687306501547987,
+      "glyphBoundaryF1": 0.9466666666666667,
+      "wordBoundaryF1": 0.592741935483871,
+      "wordSpanF1": 0.37075575027382257,
+      "ambiguousAccuracy": null
+    },
+    "linguistic_0.5": {
+      "runs": 90,
+      "letters": 11085,
+      "letterEdits": 162,
+      "exactLetters": 40,
+      "refWords": 1938,
+      "wordEdits": 1214,
+      "exactWords": 0,
+      "refGlyphBounds": 5472,
+      "predGlyphBounds": 5470,
+      "correctGlyphBounds": 5389,
+      "refWordBounds": 1848,
+      "predWordBounds": 1765,
+      "correctWordBounds": 1195,
+      "refWordSpans": 1938,
+      "predWordSpans": 1855,
+      "correctWordSpans": 847,
+      "ambiguousBlocks": 0,
+      "correctAmbiguousBlocks": 0,
+      "deletedSpaces": 2777,
+      "insertedSpaces": 12923,
+      "examples": [
+        {
+          "referenceWords": "omnis homines qui sese student praestare ceteris animalibus summa ope niti decet ne vitam silentio transeant veluti pecora quae natura prona atque ventri oboedientia finxit",
+          "decodedWords": "omnis homines qui sese studentpraestarec et erisanimalibus summa openitidecetne vitam silent iotranseant veluti pecora quae naturaprona atque ventrioboedientiaf in xit",
+          "exactLetters": true
+        },
+        {
+          "referenceWords": "sed nostra omnis vis in animo et corpore sita est animi imperio corporis servitio magis utimur alterum nobis cum dis alterum cum beluis commune est",
+          "decodedWords": "sed nos tra omnis vis in animo et corpore sit a est animi imperio corporisservitio magis utimuralterum nobis cum dis alte rumcumbeluiscommu ex ast",
+          "exactLetters": false
+        }
+      ],
+      "letterErrorRate": 0.014614343707713126,
+      "wordErrorRate": 0.6264189886480909,
+      "glyphBoundaryF1": 0.9850118808261744,
+      "wordBoundaryF1": 0.6615001383891503,
+      "wordSpanF1": 0.44661218033219086,
+      "ambiguousAccuracy": null
+    }
+  },
+  "limitations": [
+    "Toy encoder pairs letters from plaintext start and emits independently with known Naibbe options; not full Naibbe or a model of historical Voynich spacing.",
+    "Viterbi is told the true noise rate and fixed digraph rule; weighted-only has no priors on plaintext and may favor fewer emitted blocks.",
+    "Inserted-space probability is per nonboundary interglyph gap; at the same rate more inserted than deleted spaces may occur.",
+    "Repeated seeds reuse sections: 90 repetitions are not 90 independent texts.",
+    "Word-boundary and word-span F1 use absolute plaintext offsets and are conservative when letter lengths differ; edit rates separately allow insertions and deletions.",
+    "No Voynich folios evaluated."
+  ]
+}
