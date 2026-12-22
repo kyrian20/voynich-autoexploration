@@ -1,4 +1,5 @@
 // Independent transfer test, no dependencies. Node >=20.
+// Deletion and insertion probabilities are estimated separately by the frozen grid.
 // Derived from frozen Naibbe Latin control 8712063, new input and noise decoder.
 // Naibbe mapping: greshko/naibbe-cipher MIT. Perseus texts: CC BY-SA 4.0 unless indicated.
 function experiment(csv,trainingXml,testXml) {
