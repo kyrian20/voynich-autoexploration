@@ -1,0 +1,51 @@
+name: Naibbe Sallust independent space insertion and deletion
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/naibbe-sallust-independent-space-noise.yml'
+      - 'research/2026-12-22-naibbe-sallust-independent-space-noise/run.js'
+permissions:
+  contents: read
+concurrency:
+  group: naibbe-sallust-independent-space-noise
+  cancel-in-progress: false
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Fetch and verify pinned Naibbe and Latin sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p /tmp/naibbe-independent-space output
+          cd /tmp/naibbe-independent-space
+          gh api repos/greshko/naibbe-cipher/git/blobs/5cd34fb81d80faf3b4d57dbf1719c05ffde25302 --jq .content | base64 -d > tables.csv
+          gh api repos/PerseusDL/canonical-latinLit/git/blobs/6f47ddf62b02aeb268f3dd6fca1eb3761e7ca407 --jq .content | base64 -d > aeneid.full
+          gh api repos/PerseusDL/canonical-latinLit/git/blobs/24f549cff472edfc16ec452aa49766de53429f3c --jq .content | base64 -d > sallust.xml
+          test "$(git hash-object tables.csv)" = 5cd34fb81d80faf3b4d57dbf1719c05ffde25302
+          test "$(git hash-object aeneid.full)" = 6f47ddf62b02aeb268f3dd6fca1eb3761e7ca407
+          test "$(git hash-object sallust.xml)" = 24f549cff472edfc16ec452aa49766de53429f3c
+          head -n 4000 aeneid.full > aeneid.xml
+      - name: Run independent space-noise grid twice and compare
+        run: |
+          set -eu
+          d=research/2026-12-22-naibbe-sallust-independent-space-noise
+          node --check "$d/run.js"
+          node "$d/run.js" /tmp/naibbe-independent-space/tables.csv /tmp/naibbe-independent-space/aeneid.xml /tmp/naibbe-independent-space/sallust.xml > output/result.json
+          node "$d/run.js" /tmp/naibbe-independent-space/tables.csv /tmp/naibbe-independent-space/aeneid.xml /tmp/naibbe-independent-space/sallust.xml > output/rerun.json
+          cmp output/result.json output/rerun.json
+          node -e 'const a=require("./output/result.json"),assert=require("node:assert/strict");assert.equal(a.test.rows,30);assert.equal(a.training.rows,1500);assert.equal(a.results.weighted_d0_i0.runs,90);assert.equal(a.results.linguistic_d0.1_i0.runs,90);console.log(JSON.stringify({training:a.training,test:a.test,grid:a.spaceErrorGrid,results:Object.fromEntries(Object.entries(a.results).map(([k,v])=>[k,{letterErrorRate:v.letterErrorRate,wordErrorRate:v.wordErrorRate,glyphBoundaryF1:v.glyphBoundaryF1,wordBoundaryF1:v.wordBoundaryF1,wordSpanF1:v.wordSpanF1,deletedSpaces:v.deletedSpaces,insertedSpaces:v.insertedSpaces}]))},null,2))'
+          sha256sum "$d/run.js" output/result.json /tmp/naibbe-independent-space/tables.csv /tmp/naibbe-independent-space/aeneid.xml /tmp/naibbe-independent-space/sallust.xml > output/hashes.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: naibbe-sallust-independent-space-noise
+          path: output/
+          retention-days: 90
