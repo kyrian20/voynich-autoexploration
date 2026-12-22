@@ -49,3 +49,5 @@ jobs:
           name: naibbe-sallust-independent-space-noise
           path: output/
           retention-days: 90
+
+# Reproducibility trigger: execute the frozen independent deletion/insertion grid on push.
