@@ -1,0 +1,28 @@
+name: Naibbe pinned source smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'research/vendor/naibbe-*'
+      - 'tests/test_naibbe_pinned_source.py'
+      - '.github/workflows/naibbe-pinned-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  pinned-source-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas==2.2.3
+      - run: python -m unittest discover -s tests -p 'test_naibbe_pinned_source.py' -v
+      - run: sha256sum research/vendor/naibbe-v2-5145f526.py research/vendor/naibbe-tables-5145f526.csv | tee naibbe-source-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: naibbe-pinned-source-${{ github.run_id }}
+          path: naibbe-source-sha256.txt
+          retention-days: 90
