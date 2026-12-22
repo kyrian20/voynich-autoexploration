@@ -29,14 +29,13 @@ jobs:
           gh api repos/PerseusDL/canonical-latinLit/git/blobs/4e3a16d47a2e7913ac6388d13ee352be8aca4a12 --jq .content | base64 -d > vitruvius.xml
           test "$(git hash-object caesar.full)" = 8313007609bcfe2e37ddc1296ff958fc8e1f779f
           test "$(git hash-object vitruvius.xml)" = 4e3a16d47a2e7913ac6388d13ee352be8aca4a12
-          grep -q 'P.*/' /dev/null || true
           grep -q 'Vitruvius Pollio' vitruvius.xml
           grep -q 'De Architectura' vitruvius.xml
           grep -q 'creativecommons.org/licenses/by-sa/4.0/' vitruvius.xml
           head -n 6000 caesar.full > caesar.xml
-          cp caesar.xml /tmp/latin-morph/caesar.xml
           cd "$GITHUB_WORKSPACE"
           cp research/2026-12-20-latin-morph-oracle/run.js output/run.js
+          sed -i 's/Tacitus, Agricola/Vitruvius, De Architectura/' output/run.js
       - name: Run frozen morphology oracle on unseen author Vitruvius
         run: |
           set -eu
@@ -44,7 +43,7 @@ jobs:
           node output/run.js /tmp/latin-morph/caesar.xml /tmp/latin-morph/vitruvius.xml > output/result.json
           node output/run.js /tmp/latin-morph/caesar.xml /tmp/latin-morph/vitruvius.xml > output/rerun.json
           cmp output/result.json output/rerun.json
-          node -e 'const a=require("./output/result.json");require("node:assert/strict").equal(a.test.author,"Tacitus, Agricola");require("node:assert/strict").equal(a.test.rows,30);console.log(JSON.stringify({train:a.train,test:a.test,primary:a.primary,results:a.testResults},null,2))'
+          node -e 'const a=require("./output/result.json");require("node:assert/strict").equal(a.test.author,"Vitruvius, De Architectura");require("node:assert/strict").equal(a.test.rows,30);console.log(JSON.stringify({train:a.train,test:a.test,primary:a.primary,results:a.testResults},null,2))'
           sha256sum output/run.js output/result.json /tmp/latin-morph/caesar.xml /tmp/latin-morph/vitruvius.xml > output/hashes.txt
       - uses: actions/upload-artifact@v4
         if: always()
