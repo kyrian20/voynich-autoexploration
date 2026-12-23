@@ -50,11 +50,11 @@ def decode_word(word,mode):
     return max(vals,key=lambda x:(x[0],x[1]))[1] if vals else None
 records=[]; current=None
 for raw in EVA.read_text(encoding="utf-8",errors="replace").splitlines():
-    m=re.match(r"^<(f\\d+[rv]\\d*)\\.(\\d+),([^>]*)>\\s*(.*)$",raw)
+    m=re.match(r"^<(f\d+[rv]\d*)\.(\d+),([^>]*)>\s*(.*)$",raw)
     if not m: continue
     folio,line_no,flags,body=m.groups()
     if "P0" not in flags: continue
-    tokens=re.findall(r"(?<![A-Za-z])[a-z]+(?![A-Za-z])",re.sub(r"<[^>]*>|[{}\\[\\]]"," ",body.lower()))
+    tokens=re.findall(r"(?<![A-Za-z])[a-z]+(?![A-Za-z])",re.sub(r"<[^>]*>|[{}\[\]]"," ",body.lower()))
     tokens=[t for t in tokens if t]
     if len(tokens)>=3: records.append({"folio":folio,"line":int(line_no),"tokens":tokens})
 # A fixed small sample from the first 40 eligible P0 lines, preserving order.
