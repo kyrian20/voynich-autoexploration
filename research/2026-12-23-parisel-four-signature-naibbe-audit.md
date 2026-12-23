@@ -46,3 +46,15 @@ This is a high-value independent falsification target for our pinned implementat
 The latest repository commit at review time is 3a143ea11a74d9f51c20fb35a354ea338f79e536. The Naibbe pinned-source smoke run 51209567948 completed successfully, but it checks import/configuration/table loading and hashes only. It does not test forward-channel parity, inverse recovery, or the four-signature profile.
 
 Next actionable task: build a dedicated, dispatchable benchmark workflow with pinned inputs and scripts for (a) upstream parity fixtures and (b) the four-signature metrics. Do not count this source audit or workflow preparation as an experiment.
+
+
+## Erratum — 2026-12-23 05:31 UTC
+
+A current review of the full arXiv text and the 2026-12-09 Popular Mechanics report requires narrowing the Naibbe claim above.
+
+- Parisel arXiv:2604.19762v1 (https://arxiv.org/abs/2604.19762) tests a slot-based generator and a Cardan-grille generator. Its Methods/Results do **not** report a Naibbe run or a Naibbe score under the later dialect-specific adaptive criterion.
+- Popular Mechanics (Shawn Gorman, published 2026-12-09; https://www.popularmechanics.com/science/a74580502/voynich-manuscript-code/) says an earlier version of Parisel's four-signature test gave Naibbe 1/4, but Parisel later recalibrated the test separately for Currier A/B and removed the Naibbe result. Therefore the 1/4 figures and Pliny/Melville numerical values in the section above are historical/preliminary reporting only; they are **not a current score under the paper's final adaptive rules** and must not be used as a pass/fail result for this repository.
+- The current paper's dialect-specific references differ: Currier A E→S 71.0%, MI 0.5856, Zipfian R² 0.863/CV 1.45; Currier B E→S 64.3%, MI 0.4980, Intermediate R² 0.805/CV 1.53. A generator must be compared separately with each dialect, not with one global fixed threshold.
+- The paper also clarifies that the RTL/LTR directional dissociation can be reproduced by a word-level Markov simulation and is not an independent diagnostic. The stronger targets are the joint positional signatures and their dialect-specific calibration.
+
+Operational consequence: do not claim Parisel independently falsified Naibbe under the final criterion. Reproduce the final A/B metrics locally, then run pinned Naibbe against both references with exact EVA longest-match tokenization and publish per-seed outputs. Keep the older 1/4 report as historical context, not as the current benchmark result. No EXP ID is assigned to this literature correction.
