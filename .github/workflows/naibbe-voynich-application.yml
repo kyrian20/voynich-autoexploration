@@ -1,0 +1,39 @@
+name: Exploratory Naibbe inverse on Voynich EVA
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'research/naibbe-voynich-application.py'
+      - '.github/workflows/naibbe-voynich-application.yml'
+permissions:
+  contents: read
+concurrency:
+  group: naibbe-voynich-application
+  cancel-in-progress: false
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas==2.2.3
+      - name: Prepare pinned Naibbe table
+        run: |
+          mkdir -p references output
+          cp research/vendor/naibbe-tables-5145f526.csv references/naibbe_tables.csv
+      - name: Run deterministic blind inverse on EVA
+        run: |
+          set -eu
+          python research/naibbe-voynich-application.py > output/voynich-naibbe-candidates.json
+          sha256sum research/naibbe-voynich-application.py research/vendor/naibbe-v2-5145f526.py research/vendor/naibbe-tables-5145f526.csv data/transcriptions/eva_zl3b.txt output/voynich-naibbe-candidates.json > output/hashes.txt
+          cat output/voynich-naibbe-candidates.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: naibbe-voynich-application
+          path: output/
+          retention-days: 90
