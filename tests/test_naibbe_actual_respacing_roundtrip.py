@@ -25,13 +25,11 @@ def decode_emitted_tokens(tokens):
             if len(letters) != 1:
                 raise AssertionError(f"ambiguous unigram glyph: {token!r}")
             recovered.append(next(iter(letters)))
-        elif token.startswith("unigram_"):
-            # Missing CSV mappings are emitted verbatim by glyph_map.get(code, code).
-            letter = token.rsplit("_", 1)[1]
-            if len(letter) != 1:
-                raise AssertionError(f"invalid unigram placeholder: {token!r}")
-            recovered.append(letter)
         else:
+            if token.startswith(("unigram_", "prefix_", "suffix_")):
+                raise AssertionError(
+                    f"unmapped placeholder emitted; input was not normalized: {token!r}"
+                )
             pairs = mod.bigram_catalog.get(token, set())
             if len(pairs) != 1:
                 raise AssertionError(f"ambiguous or unknown bigram token: {token!r}")
@@ -43,10 +41,12 @@ def decode_emitted_tokens(tokens):
 
 class TestPinnedNaibbeActualRespacing(unittest.TestCase):
     def test_real_random_respacing_and_deck_recycling(self):
-        # Long enough to cross several 78-card decks. No spaces or characters
-        # requiring clean_line normalization: the forward path is isolated.
-        plaintext = ("thequickbrownfoxjumpsoverthelazydog" * 24)
+        # Apply the pinned encoder's own normalization first. In particular,
+        # J->I, K->C and W->UU; these letters have no direct table entries.
+        raw_plaintext = "thequickbrownfoxjumpsoverthelazydog" * 24
+        plaintext = mod.clean_line(raw_plaintext)
         self.assertGreater(len(plaintext), 3 * 78)
+        self.assertTrue(set(plaintext).issubset(set(mod.ALPHABET)))
 
         for seed in (19, 2706, 20261223, 8675309):
             with self.subTest(seed=seed):
@@ -67,6 +67,10 @@ class TestPinnedNaibbeActualRespacing(unittest.TestCase):
                     )
 
                 self.assertEqual(len(emitted), len(captured_chunks))
+                self.assertFalse(any(
+                    token.startswith(("unigram_", "prefix_", "suffix_"))
+                    for token in emitted
+                ))
                 decoded_chunks = decode_emitted_tokens(emitted)
                 self.assertEqual(decoded_chunks, captured_chunks)
                 self.assertEqual("".join(decoded_chunks), plaintext)
