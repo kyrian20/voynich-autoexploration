@@ -6,7 +6,7 @@ on:
     paths:
       - 'research/vendor/naibbe-*'
       - 'references/naibbe_tables.csv'
-      - 'tests/test_naibbe_pinned_source.py'
+      - 'tests/test_naibbe_*.py'
       - '.github/workflows/naibbe-pinned-smoke.yml'
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install pandas==2.2.3
-      - run: python -m unittest discover -s tests -p 'test_naibbe_pinned_source.py' -v
+      - run: python -m unittest discover -s tests -p 'test_naibbe_*.py' -v
       - run: sha256sum research/vendor/naibbe-v2-5145f526.py research/vendor/naibbe-tables-5145f526.csv | tee naibbe-source-sha256.txt
       - uses: actions/upload-artifact@v4
         with:
