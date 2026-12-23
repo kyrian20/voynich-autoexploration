@@ -5,6 +5,7 @@ on:
     branches: [master]
     paths:
       - 'research/vendor/naibbe-*'
+      - 'references/naibbe_tables.csv'
       - 'tests/test_naibbe_pinned_source.py'
       - '.github/workflows/naibbe-pinned-smoke.yml'
 permissions:
