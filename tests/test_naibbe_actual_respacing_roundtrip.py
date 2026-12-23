@@ -25,6 +25,12 @@ def decode_emitted_tokens(tokens):
             if len(letters) != 1:
                 raise AssertionError(f"ambiguous unigram glyph: {token!r}")
             recovered.append(next(iter(letters)))
+        elif token.startswith("unigram_"):
+            # Missing CSV mappings are emitted verbatim by glyph_map.get(code, code).
+            letter = token.rsplit("_", 1)[1]
+            if len(letter) != 1:
+                raise AssertionError(f"invalid unigram placeholder: {token!r}")
+            recovered.append(letter)
         else:
             pairs = mod.bigram_catalog.get(token, set())
             if len(pairs) != 1:
