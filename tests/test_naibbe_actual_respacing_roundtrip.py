@@ -38,7 +38,7 @@ def decode_emitted_tokens(tokens):
             prefix_code, suffix_code = next(iter(pairs))
             recovered.append(prefix_code.rsplit("_", 1)[1] +
                              suffix_code.rsplit("_", 1)[1])
-    return "".join(recovered)
+    return recovered
 
 
 class TestPinnedNaibbeActualRespacing(unittest.TestCase):
@@ -67,7 +67,9 @@ class TestPinnedNaibbeActualRespacing(unittest.TestCase):
                     )
 
                 self.assertEqual(len(emitted), len(captured_chunks))
-                self.assertEqual(decode_emitted_tokens(emitted), plaintext)
+                decoded_chunks = decode_emitted_tokens(emitted)
+                self.assertEqual(decoded_chunks, captured_chunks)
+                self.assertEqual("".join(decoded_chunks), plaintext)
                 self.assertEqual("".join(captured_chunks), plaintext)
                 self.assertTrue(all(len(chunk) in (1, 2)
                                     for chunk in captured_chunks))
