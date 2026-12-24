@@ -2,6 +2,7 @@
 """Blind inverse pilot for pinned Naibbe v2. Train Caesar; test Virgil."""
 import hashlib, importlib.util, json, math, pathlib, random
 from collections import Counter, defaultdict
+from research.naibbe_uniform_paths import sample_uniform_path
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 SRC=ROOT/"research/vendor/naibbe-v2-5145f526.py"
 TABLE=ROOT/"research/vendor/naibbe-tables-5145f526.csv"
@@ -36,7 +37,9 @@ for token,pairs in mod.bigram_catalog.items():
         p=(weights[d1]/denom)*((weights[d2]-(1 if d1==d2 else 0))/(denom-1))
         if p>0: inv[token].append((a+b,math.log(p)))
 inv={g:v for g,v in inv.items() if len({x[0] for x in v})==1}
-def decode_span(s,mode):
+def decode_span(s,mode,rng=None):
+    if mode=="uniform":
+        return sample_uniform_path(s, {g:opts[0][0] for g,opts in inv.items()}, rng or random.Random(0))
     n=len(s); dp=[{} for _ in range(n+1)]; dp[0]["^^"]=(0.0,"")
     for i in range(n):
         for ctx,(score,out) in list(dp[i].items()):
@@ -52,7 +55,7 @@ def decode_span(s,mode):
                     if old is None or sc>old[0] or (sc==old[0] and cand[1]<old[1]): dp[j][newctx]=cand
     vals=list(dp[n].values())
     return max(vals,key=lambda x:(x[0],x[1]))[1] if vals else None
-def decode(cipher,mode): return "".join(decode_span(x,mode) or "" for x in cipher.split())
+def decode(cipher,mode,rng=None): return "".join(decode_span(x,mode,rng) or "" for x in cipher.split())
 def edit(a,b):
     prev=list(range(len(b)+1))
     for i,x in enumerate(a,1):
@@ -63,12 +66,12 @@ def edit(a,b):
 modes=("uniform","crypto","language")
 results={m:dict(runs=0,letters=0,edits=0,exact_lines=0,no_path=0) for m in modes}; per_seed=[]
 for seed in SEEDS:
-    random.seed(seed); local={m:dict(runs=0,letters=0,edits=0,exact_lines=0,no_path=0) for m in modes}
+    random.seed(seed); uniform_rng=random.Random(seed); local={m:dict(runs=0,letters=0,edits=0,exact_lines=0,no_path=0) for m in modes}
     for plain in test:
         tokens=mod.encrypt_naibbe(plain,mod.naibbe_tables,mod.placeholder_to_glyph,use_78=True)
         cipher=mod.respace_line(" ".join(tokens),mod.SPACE_REMOVAL_RATE)
         for mode in modes:
-            pred=decode(cipher,mode); st=local[mode]; st["runs"]+=1; st["letters"]+=len(plain)
+            pred=decode(cipher,mode,uniform_rng if mode=="uniform" else None); st=local[mode]; st["runs"]+=1; st["letters"]+=len(plain)
             if not pred: st["no_path"]+=1; st["edits"]+=len(plain)
             else: st["edits"]+=edit(plain,pred); st["exact_lines"]+=int(pred==plain)
     per_seed.append({"seed":seed,"results":local})
@@ -80,4 +83,4 @@ print(json.dumps({"design":"upstream dice respacing, 78-card deck, 3% ciphertext
 "test":{"author":"Virgil","work":"Aeneid","lines":len(test),"sha256":sha(TEST)},
 "source":{"upstream_commit":"5145f526b52741a6dca14201147f687e62c7162e","vendored_sha256":sha(SRC),"table_sha256":sha(TABLE)},
 "seeds":SEEDS,"results":summary,"per_seed":per_seed,
-"limitations":["Only uniquely invertible emitted token types are decoded.","Uniform and crypto are deterministic path-ranking baselines; language uses Caesar-trained character trigrams.","Original plaintext word boundaries are not scored because upstream removes plaintext spaces.","3% deletion only; no inserted-space noise in this pilot."]},sort_keys=True,indent=2))
+"limitations":["Only uniquely invertible emitted token types are decoded.","Uniform samples complete valid segmentations with equal path probability using downstream path counts; crypto uses deck-probability path ranking; language uses Caesar-trained character trigrams.","Original plaintext word boundaries are not scored because upstream removes plaintext spaces.","3% deletion only; no inserted-space noise in this pilot."]},sort_keys=True,indent=2))
