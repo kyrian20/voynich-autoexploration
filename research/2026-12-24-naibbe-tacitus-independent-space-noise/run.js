@@ -36,7 +36,7 @@ function experiment(csv,trainingXml,testXml) {
   // First thirty eligible Tacitus Agricola sections in document order; omit editorial material,
   // permit only page-break tags inside a section. No tuning on this test author.
   // Tacitus Agricola TEI: one paragraph within each section div; first 30 eligible sections.
-  const test=[...testXml.slice(testXml.indexOf("<body")).matchAll(/<div\\b(?=[^>]*subtype="section")(?=[^>]*\\bn="\\d+")([^>]*)>\\s*<p\\b[^>]*>([\\s\\S]*?)<\\/p>\\s*<\\/div>/g)].map(m=>norm(m[2].replace(/<[^>]+>/g," "))).filter(ws=>ws.length>=10&&ws.length<=80&&eligible(ws)).slice(0,30);
+  const test=[...testXml.slice(testXml.indexOf("<body")).matchAll(/<div\b(?=[^>]*subtype="section")(?=[^>]*\bn="\d+")([^>]*)>\s*<p\b[^>]*>([\s\S]*?)<\/p>\s*<\/div>/g)].map(m=>norm(m[2].replace(/<[^>]+>/g," "))).filter(ws=>ws.length>=10&&ws.length<=80&&eligible(ws)).slice(0,30);
   ensure(train.length===1500&&test.length===30,"corpus count");
   const C=train.flat().join("").length,N=train.flat().length,chars=new Map(),trans=new Map(),out=new Map(),words=new Map();
   for(const row of train){
