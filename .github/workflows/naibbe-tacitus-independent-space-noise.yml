@@ -50,3 +50,5 @@ jobs:
           name: naibbe-tacitus-independent-space-noise
           path: output/
           retention-days: 90
+
+# Re-run after correcting the TEI section parser in the pinned runner.
