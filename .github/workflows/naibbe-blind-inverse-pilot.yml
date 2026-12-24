@@ -29,6 +29,7 @@ jobs:
         run: |
           mkdir -p references output
           cp research/vendor/naibbe-tables-5145f526.csv references/naibbe_tables.csv
+      # Use unittest discovery because tests is not a Python package.
       - name: Test unbiased uniform complete-path sampler
         run: python -m unittest discover -s tests -p 'test_naibbe_uniform_paths.py' -v
       - name: Run blind inverse pilot twice
