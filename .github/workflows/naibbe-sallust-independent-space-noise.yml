@@ -51,3 +51,5 @@ jobs:
           retention-days: 90
 
 # Reproducibility trigger: execute the frozen independent deletion/insertion grid on push.
+
+# Re-run frozen independent-author insertion/deletion grid after baseline audit (2026-12-24).
