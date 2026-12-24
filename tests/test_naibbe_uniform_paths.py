@@ -1,7 +1,10 @@
 import random
 import unittest
+import pathlib
+import sys
 
-from research.naibbe_uniform_paths import count_paths, sample_uniform_path
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'research'))
+from naibbe_uniform_paths import count_paths, sample_uniform_path
 
 
 class UniformPathTests(unittest.TestCase):
