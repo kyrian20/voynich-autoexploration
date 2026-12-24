@@ -2,7 +2,7 @@
 """Blind inverse pilot for pinned Naibbe v2. Train Caesar; test Virgil."""
 import hashlib, importlib.util, json, math, pathlib, random
 from collections import Counter, defaultdict
-from research.naibbe_uniform_paths import sample_uniform_path
+from naibbe_uniform_paths import sample_uniform_path
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 SRC=ROOT/"research/vendor/naibbe-v2-5145f526.py"
 TABLE=ROOT/"research/vendor/naibbe-tables-5145f526.csv"
