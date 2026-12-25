@@ -113,3 +113,7 @@ The next Naibbe solver must not score a candidate solely by exact EVA-token reco
 - Upstream space-sensitivity analysis: **NOT YET REPRODUCED**.
 - Naibbe boundary-aware blind solver: **NOT YET IMPLEMENTED**.
 - No new Voynich plaintext recovered.
+
+
+## CI dispatch note
+The pinned reproduction workflow is defined at `.github/workflows/rozanova-boundary-reproduction.yml`. It downloads the immutable upstream commit, installs that archive's declared requirements, runs the full 50-randomization space-sensitivity driver, and uploads stdout, JSON, environment and SHA-256 manifest. The first workflow-file commit does not trigger a newly introduced workflow; this report update is the deliberate path-filter trigger.
