@@ -23,7 +23,7 @@ function norm(s){
   return s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"")
     .replace(/æ/g,"ae").replace(/œ/g,"oe").replace(/ð/g,"d").replace(/þ/g,"th")
     .replace(/ł/g,"l").replace(/ß/g,"ss").replace(/ø/g,"o")
-    .replace(/j/g,"i").replace(/k/g,"c").replace(/w/g,"v")
+    .replace(/j/g,"i").replace(/k/g,"c").replace(/w/g,"uu")
     .match(/\p{L}+/gu)||[];
 }
 function eligible(ws){return ws.length>0&&ws.every(w=>[...w].every(c=>letters.includes(c)));}
