@@ -17,7 +17,7 @@ concurrency:
 jobs:
   reproduce-space-sensitivity:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: Checkout investigation repository
         uses: actions/checkout@v4
@@ -55,6 +55,30 @@ jobs:
             | tee artifacts/space_sensitivity.stdout.txt
           test -s artifacts/space_sensitivity.json
 
+      - name: Preserve IVTFF drawing-interruption spaces
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("vendor/voynich_decipherment_repro_bundle/decipherment_attack/plant_crib_attack.py")
+          source = path.read_text()
+          old = "    s = re.sub(r'<[^>]*>', '', s)"
+          new = "    s = re.sub(r'<[-~]>', '.', s)\n    s = re.sub(r'<[^>]*>', '', s)"
+          if source.count(old) != 1:
+              raise SystemExit("Expected one exact strip_markup line; refusing ambiguous patch")
+          path.write_text(source.replace(old, new))
+          PY
+
+      - name: Run IVTFF-space-preserving sensitivity reproduction
+        run: |
+          set -euo pipefail
+          python vendor/analysis/reproduce_space_sensitivity.py \
+            vendor/voynich_decipherment_repro_bundle \
+            --randomizations 50 \
+            --json-output artifacts/space_sensitivity_ivtff_spaces.json \
+            | tee artifacts/space_sensitivity_ivtff_spaces.stdout.txt
+          test -s artifacts/space_sensitivity_ivtff_spaces.json
+
       - name: Record environment and source hashes
         run: |
           set -euo pipefail
@@ -64,7 +88,9 @@ jobs:
             vendor/analysis/reproduce_space_sensitivity.py \
             vendor/voynich_decipherment_repro_bundle/voynich_calibration_sources/ZL3b.txt \
             artifacts/space_sensitivity.json \
-            artifacts/space_sensitivity.stdout.txt > artifacts/SHA256SUMS.txt
+            artifacts/space_sensitivity.stdout.txt \
+            artifacts/space_sensitivity_ivtff_spaces.json \
+            artifacts/space_sensitivity_ivtff_spaces.stdout.txt > artifacts/SHA256SUMS.txt
 
       - name: Upload reproduction outputs
         uses: actions/upload-artifact@v4
