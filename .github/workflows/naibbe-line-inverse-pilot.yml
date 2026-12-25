@@ -1,0 +1,40 @@
+name: Naibbe line-level ambiguity-preserving inverse pilot
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "research/naibbe-line-inverse-20261225"
+    paths:
+      - "research/naibbe-line-inverse-pilot.py"
+      - "tests/test_naibbe_line_inverse.py"
+      - ".github/workflows/naibbe-line-inverse-pilot.yml"
+permissions:
+  contents: read
+concurrency:
+  group: naibbe-line-inverse-pilot
+  cancel-in-progress: false
+jobs:
+  inverse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -p "test_naibbe_line_inverse.py" -v
+      - name: Run line-level blind inverse
+        run: |
+          set -eu
+          mkdir -p output
+          python research/naibbe-line-inverse-pilot.py > output/naibbe-line-inverse.json
+          python -m json.tool output/naibbe-line-inverse.json > /dev/null
+          sha256sum research/naibbe-line-inverse-pilot.py research/vendor/naibbe-v2-5145f526.py research/vendor/naibbe-tables-5145f526.csv data/reference_corpora/latin/caesar_de_bello_gallico_latin.txt data/transcriptions/eva_zl3b.txt tests/test_naibbe_line_inverse.py output/naibbe-line-inverse.json > output/hashes.txt
+          cat output/naibbe-line-inverse.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: naibbe-line-inverse-pilot
+          path: output/
+          retention-days: 90
