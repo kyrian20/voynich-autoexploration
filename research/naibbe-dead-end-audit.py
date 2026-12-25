@@ -31,16 +31,12 @@ def build_emittable_inverse():
         if token and probability > 0:
             inverse[token].append((plain, math.log(probability)))
 
-    # Unigrams: the same glyph may occur in multiple decks, but maps to the
-    # same plaintext letter; retain its probability alternatives.
     for letter in mod.ALPHABET:
         for deck in mod.TABLES:
             glyph = mod.placeholder_to_glyph.get(f"unigram_{deck}_{letter}")
             if glyph:
                 add(glyph, letter, weights[deck] / denom)
 
-    # The upstream encryptor rejects every bigram token with more than one
-    # possible (prefix, suffix) pair, and every token colliding with a unigram.
     for token, pairs in mod.bigram_catalog.items():
         if token in mod.unigram_glyphs:
             rejected_unigram_collision += 1
@@ -128,7 +124,8 @@ def main():
         "emittable_inverse_token_types": len(inverse),
         "ambiguous_bigram_token_types_excluded": rejected_ambiguous,
         "bigram_tokens_colliding_with_unigrams_excluded": rejected_unigram_collision,
-        "failure_details": failures,\n        "blind_inverse_code_audit": blind_findings,
+        "failure_details": failures,
+        "blind_inverse_code_audit": blind_findings,
         "method": [
             "Uses the pinned Naibbe v2 tables and the exact P0 EVA parser from the frozen pilot.",
             "Includes a bigram token only if the upstream UNAMBIGUOUS=True encryptor can accept its unique pair.",
