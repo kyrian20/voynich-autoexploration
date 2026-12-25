@@ -22,6 +22,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install pinned runtime dependency
+        run: python -m pip install pandas==2.2.3
       - name: Run unit tests
         run: python -m unittest discover -s tests -p "test_naibbe_line_inverse.py" -v
       - name: Run line-level blind inverse
