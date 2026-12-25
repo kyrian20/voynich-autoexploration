@@ -14,7 +14,6 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from experiments.common_battery_2026_10_22.script import manuscript as _unused  # import contract check
 from scripts.audit_token_policy_sensitivity import read_records
 from scripts.ivtff_lossless import tokens
 
