@@ -14,7 +14,7 @@ All inputs are existing repository files on the default branch. Blob SHAs:
 
 ## Method
 
-For VMS, use paragraph-internal P0 continuation rows, stripping IVTFF annotations, bracketed uncertainty/alternatives and non-lowercase EVA characters. The measured pair is the final character of the preceding token and initial character of the next token. The previously executed paragraph-stratified permutation used 4,999 permutations, seed 20261225, and shuffled right endpoints only within folio+paragraph strata.
+For VMS, use paragraph-internal P0 continuation rows, stripping IVTFF annotations, bracketed uncertainty/alternatives and non-lowercase EVA characters. The measured pair is the final character of the preceding token and initial character of the next token. Paragraphs are reconstructed from IVTFF P0 markers: @P0, *P0 or =P0 starts a group; +P0 continues the immediately preceding sequential line in the same folio. The permutation uses 4,999 permutations, seed 20261225, and shuffles right endpoints only within reconstructed paragraph groups.
 
 For prose controls, strip the Project Gutenberg front/back matter, tokenize alphabetic words, retain paragraphs of at least 40 words, and split each paragraph into pseudo-lines by cycling through the observed VMS P0 line token-count template (247 paragraph groups, 3,604 lines; mean 8.843 tokens/line). Measure within-pseudo-line and across-pseudo-line endpoint MI. Permutation null: shuffle right endpoints within each original control paragraph, 1,999 permutations, fixed seeds 20261225–20261227 by corpus. These pseudo-lines are a length-matched approximation, not historical line breaks.
 
@@ -26,10 +26,10 @@ Mutual information is plug-in empirical MI in bits. Empirical p is (1 + number o
 
 ### Voynich paragraph-internal P0 boundaries
 
-- 3,604 adjacent P0 line boundaries in 204 folio+paragraph strata across 202 folios.
+- 3,604 adjacent P0 line boundaries in 250 reconstructed paragraph groups across 202 folios.
 - Observed MI: **0.048839 bits**.
-- Null mean: **0.040333 bits**; null SD: **0.003496 bits**.
-- 59/4,999 null values >= observed; empirical **p = 0.0120**.
+- Null mean: **0.039964 bits**; null SD: **0.003472 bits**.
+- 41/4,999 null values >= observed; empirical **p = 0.0084**.
 
 ### Latin prose controls (VMS-like pseudo-lines)
 
@@ -52,7 +52,7 @@ Mutual information is plug-in empirical MI in bits. Empirical p is (1 + number o
 1. The VMS boundary MI is lower than the three Latin prose pseudo-line estimates and higher than the Dante verse-line estimate. Genre and line construction differ; this is not a controlled direct comparison.
 2. All controls show statistically detectable boundary dependence under their own permutation null. A low or nonsignificant VMS result cannot be inferred merely by comparing the p-values across corpora.
 3. The controls' pseudo-lines were generated from a repeating VMS line-length template, not original manuscript line layout. Text paragraphs in Gutenberg editions may include editorial structure, and Caesar's extracted word count is notably smaller than the other corpora.
-4. The VMS statistic is an EVA endpoint-character proxy, not STA1 whole-stroke segmentation, and does not model actual word boxes, glyph segmentation uncertainty or physical layout.
+4. The VMS statistic is an EVA endpoint-character proxy, not STA1 whole-stroke segmentation, and does not model actual word boxes, glyph segmentation uncertainty or physical layout. Paragraph grouping depends on interpreting IVTFF P0 markers; malformed or nonsequential rows are not joined across gaps.
 5. The null shuffles right endpoints within strata; it is a conditional association test, not a generative language model. Plug-in MI is sample-size and alphabet-support sensitive.
 6. No Naibbe, Kummervold or plaintext cipher arm is tested here. No plaintext is recovered. This pilot must not be used to claim a line-resetting grammar or to reject every message-preserving cipher.
 
