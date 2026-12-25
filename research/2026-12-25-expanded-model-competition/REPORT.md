@@ -104,7 +104,7 @@ If verified, these become high-priority blind tests: a Naibbe-derived model must
 
 - Carlos Rodríguez Morales, *Does page similarity reveal quire structure? A controlled test of the reordering procedure proposed for the Voynich manuscript*, Zenodo preprint, 2026-10-27: https://zenodo.org/records/23688173. It tests the page-similarity reordering procedure on known-order medieval books, not the Voynich itself. The reported gain used to choose orders can occur under shuffled pages; this weakens the inference from similarity gains to a proposed reading sequence, not the physical bifolium hypothesis itself.
 - Keito Yoshida, *Convergent Physical-Bifolio Structure and Long-Range Model Failure in the Voynich Manuscript*, 2026-08-12, repository: https://github.com/seeton/Voynich-public. Important for physical-bifolio holdouts and separating within-bifolio coherence from proposed reading order.
-- Gary? (author identity/record to verify) F. S. Huffnagle, *Replication of line-bounded word-edge coupling in the Voynich manuscript across transcriptions, scribes and glyph conventions*, OSF registration DOI: https://doi.org/10.17605/osf.io/bc5zr. Treat as a preregistration until its registered protocol and subsequent results are retrieved.
+- F. S. Huffnagle, *Replication of line-bounded word-edge coupling in the Voynich manuscript across transcriptions, scribes and glyph conventions*, OSF registration DOI: https://doi.org/10.17605/osf.io/bc5zr. Treat as a preregistration until its registered protocol and subsequent results are retrieved.
 - Jefftopia, *How was the Voynich text made?*, Draft 2 (2026-12-07): https://jefftopia.github.io/voynich-study/paper.html. The author discloses AI-led analysis and says the held-out pages were not unseen; code/data remain private because third-party transcription reuse terms were not checked. Its withdrawal ledger is useful as an audit checklist, but it is not an independently reproducible result yet.
 - Nicolas Turenne, *A Generative Grammar Underlying the Voynich Manuscript, the Pastiche Hypothesis*, arXiv:2609.20835. Treat multimodal botanical alignments and phonetic suggestions as exploratory until blind controls and independent replication are available.
 
@@ -130,3 +130,22 @@ If verified, these become high-priority blind tests: a Naibbe-derived model must
 - Kinnison: bibliographic record and abstract reviewed; full data/code reproduction pending.
 - Morgallet: secondary report only; primary source unresolved.
 - No new Voynich plaintext recovered.
+
+
+## 9. New parser finding: IVTFF drawing interruptions are word spaces
+
+The official IVTFF 2.0.2 specification (08-07-2025), §§6.6–6.7 and Table 11, explicitly defines both `<->` and `<~>` as word spaces where a drawing interrupts the text. They must be treated as separators; they are not generic removable comments. By contrast, `<!...>` is a free textual comment and `<%>`/`<$>` mark paragraph starts/ends.
+
+A code-level check of the pinned Rozanova–Temerev archive found that its imported `strip_markup()` currently applies `re.sub(r'<[^>]*>', '', s)` to all tags. This deletes `<->` and `<~>` without inserting a separator, joining the text on either side. The reproduction workflow now keeps two arms:
+- exact upstream parser, unchanged;
+- IVTFF-spec-preserving arm, replacing `<->` and `<~>` with a word separator before stripping other markup.
+
+Independent count on our ZL3b source (which matches the archive's 5,385 locus records byte-for-byte):
+- exact upstream parsing: 3,950 usable paragraph lines, 32,747 tokens;
+- IVTFF-space-preserving parsing: 3,951 usable paragraph lines, 33,469 tokens;
+- difference: +722 tokens and +1 usable line;
+- source contains 758 `<->` and 6 `<~>` markers.
+
+These are parser-sensitivity counts, not a claim that every marker is a distinct semantic word. The spec defines a boundary; whether a drawing-interrupted boundary should be pooled with confident periods or uncertain commas remains a separate modelling choice. We must report all three classes separately and compare both the paper's original parser and the specification-compliant parser. Until the paired runs finish, no headline result from the upstream script is accepted as fully replicated.
+
+This is also a warning for our own Naibbe pipeline: do not flatten markup before extracting word-boundary evidence. Preserve locus, page, quire, paragraph, separator class and the raw span so every token can be traced back to the transliteration.
