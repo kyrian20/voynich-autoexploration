@@ -1,0 +1,76 @@
+name: Rozanova-Temerev boundary reproduction
+
+on:
+  push:
+    paths:
+      - ".github/workflows/rozanova-boundary-reproduction.yml"
+      - "research/2026-12-25-deep-replication-intake/REPORT.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rozanova-boundary-reproduction
+  cancel-in-progress: false
+
+jobs:
+  reproduce-space-sensitivity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout investigation repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-upstream.txt
+
+      - name: Fetch pinned upstream reproduction archive
+        env:
+          UPSTREAM_COMMIT: 956a7c4fc39981f4d116fa3f4edfccce6d065571
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            "https://github.com/lrozanova/voynich-units/archive/${UPSTREAM_COMMIT}.tar.gz" \
+            --output /tmp/voynich-units.tar.gz
+          mkdir -p vendor
+          tar -xzf /tmp/voynich-units.tar.gz -C vendor --strip-components=1
+          printf '%s\n' "$UPSTREAM_COMMIT" > vendor/UPSTREAM_COMMIT.txt
+          test -s vendor/analysis/reproduce_space_sensitivity.py
+          test -s vendor/voynich_decipherment_repro_bundle/voynich_calibration_sources/ZL3b.txt
+
+      - name: Install pinned archive requirements
+        run: python -m pip install --upgrade pip && python -m pip install -r vendor/requirements.txt
+
+      - name: Run full default space-sensitivity reproduction
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          python vendor/analysis/reproduce_space_sensitivity.py \
+            vendor/voynich_decipherment_repro_bundle \
+            --randomizations 50 \
+            --json-output artifacts/space_sensitivity.json \
+            | tee artifacts/space_sensitivity.stdout.txt
+          test -s artifacts/space_sensitivity.json
+
+      - name: Record environment and source hashes
+        run: |
+          set -euo pipefail
+          python --version > artifacts/environment.txt
+          python -m pip freeze >> artifacts/environment.txt
+          sha256sum vendor/UPSTREAM_COMMIT.txt \
+            vendor/analysis/reproduce_space_sensitivity.py \
+            vendor/voynich_decipherment_repro_bundle/voynich_calibration_sources/ZL3b.txt \
+            artifacts/space_sensitivity.json \
+            artifacts/space_sensitivity.stdout.txt > artifacts/SHA256SUMS.txt
+
+      - name: Upload reproduction outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: rozanova-temerev-space-sensitivity
+          path: artifacts/
+          retention-days: 90
