@@ -1,0 +1,50 @@
+name: Full-state Naibbe forward and oracle audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/naibbe-full-state-oracle-audit.yml'
+      - 'research/2026-12-25-naibbe-full-state-oracle-audit/run.js'
+permissions:
+  contents: read
+concurrency:
+  group: naibbe-full-state-oracle-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Fetch and verify pinned source blobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p /tmp/naibbe-full-state
+          cd /tmp/naibbe-full-state
+          gh api repos/greshko/naibbe-cipher/git/blobs/5cd34fb81d80faf3b4d57dbf1719c05ffde25302 --jq .content | base64 -d > tables.csv
+          gh api repos/PerseusDL/canonical-latinLit/git/blobs/2c1cd209eee8bfec93ea621927c2f80197b702ff --jq .content | base64 -d > tacitus.xml
+          test "$(git hash-object tables.csv)" = 5cd34fb81d80faf3b4d57dbf1719c05ffde25302
+          test "$(git hash-object tacitus.xml)" = 2c1cd209eee8bfec93ea621927c2f80197b702ff
+      - name: Check and run full-state forward/oracle audit twice
+        run: |
+          set -eu
+          mkdir -p output
+          d=research/2026-12-25-naibbe-full-state-oracle-audit
+          node --check "$d/run.js"
+          node "$d/run.js" /tmp/naibbe-full-state/tables.csv /tmp/naibbe-full-state/tacitus.xml > output/result.json
+          node "$d/run.js" /tmp/naibbe-full-state/tables.csv /tmp/naibbe-full-state/tacitus.xml > output/rerun.json
+          cmp output/result.json output/rerun.json
+          sha256sum "$d/run.js" output/result.json /tmp/naibbe-full-state/tables.csv /tmp/naibbe-full-state/tacitus.xml > output/hashes.txt
+          cat output/result.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: naibbe-full-state-oracle-audit
+          path: output/
+          retention-days: 90
