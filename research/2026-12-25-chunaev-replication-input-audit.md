@@ -128,3 +128,18 @@ The paper says source-specific configurations are selected on selection blocks; 
 6. **Secondary paper comparability analysis:** reproduce unrestricted settings, clearly labelled as boundary-crossing and not the strongest independent test.
 
 The paper itself recommends shared configurations, exact-copy-only comparisons, normalized source-selection models, and blocks longer than the search window as future work (Section 8). We should implement these as explicit robustness checks, not conflate them with exact reproduction.
+
+
+## Parser implementation checkpoint (2026-12-25, follow-up)
+
+A first local parser pass was attempted directly against the committed source files. It is **not yet conformant** and its token counts must not be used as experimental inputs:
+
+- The v101 file contains ordinary text-line identifiers such as `<67r1.1>`, plus non-running-text panel identifiers such as `<57v.outer_ring>`, `<66r.glyph_column>`, and label/ring material. A parser that assumes only `<1r.1>`-style identifiers silently drops later folios and/or admits non-text panels. This was the cause of an initial undercount; the corrected identifier pattern alone did not yet reproduce the paper's 40,767 tokens.
+- EVA lines contain several nested IVTFF constructs (e.g. paragraph/line markers, doodle annotations, correction/mark annotations, bracket alternatives and positional codes). A simple regex pass produced a count that differed from 39,131, so it is rejected as a reproduction.
+- Source blobs re-fetched from the project branch remain identical to the inventory in this report: ZL3a `fe09c6a2f7fbc9649eecbe0c97147e00a3a86934`; v101 `a9c646841de5a704bc72b8afd690020465d24efa`.
+
+The next implementation step is a stateful IVTFF parser, not another permissive regex: recognize only documented running-text record identifiers, parse the record payload separately from its metadata, explicitly classify panel/label/ring records, and add fixture tests for every Appendix D construct before checking the two published counts. Until both exact counts (39,131 and 40,767) pass, the parser is not approved for copy-transform experiments.
+
+## Access attempt: author's implementation
+
+The paper's data/code statement points to `https://gitlab.com/aipetr/markov_rule_mining`. A direct fetch attempt through the available web route returned an access failure. This does not establish that the GitLab project is private or unavailable generally; it only means this session has not inspected its files, commit history, license, or retained artifacts. No claim of source-code reproduction is made.
