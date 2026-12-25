@@ -9,7 +9,7 @@ import importlib.util
 import json
 import pathlib
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 PILOT = ROOT / "research/naibbe-line-inverse-pilot.py"
 spec = importlib.util.spec_from_file_location("frozen_pilot", PILOT)
 pilot = importlib.util.module_from_spec(spec)
