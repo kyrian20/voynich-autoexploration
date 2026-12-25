@@ -25,3 +25,19 @@ These are author-reported preprint results, not established facts. The detailed 
 
 ## Next action
 Obtain the full arXiv source and supplementary materials, identify a canonical code/data release and licence, then reproduce one small synthetic-control case before testing any Voynich pages. In parallel, prioritize the already specified held-out new-author Naibbe pilot with explicit space insertion/deletion and separate glyph-boundary and word-boundary metrics. Do not tune on Cicero.
+
+
+## Full-text check (2026-12-26)
+The full arXiv text was inspected, not just the abstract. This sharpens the interpretation:
+
+- The Naibbe comparator is reported with held-out edited-copy responsibility 0.309 (BO=2) and 0.300 (BO=3); medial edits are the largest fitted edit-weight share. This confirms that these copy/edit signatures are not a discriminator against Naibbe (paper §5.6.1; arXiv lines 996–999 and 460–465).
+- The paper itself warns that these counts neither directly test corpus differences nor distinguish all ciphers from copying mechanisms. Under segment restrictions, most block-shuffle surrogates reach the Voynich gain; only EVA retains an above-natural-language edited responsibility in the segment-partitioned comparison, while v101 falls within the natural-language range (paper lines 56, 461–465).
+- The main unrestricted EVA/v101 comparisons allow candidate windows to cross folio and paragraph boundaries. The non-Voynich baselines use source-wide segments, not chapter boundaries. The author explicitly identifies this as a limitation (lines 401–409).
+- Configuration selection is source-specific (window W and smoothing choices); the author acknowledges that this confounds pure cross-source comparisons and calls for a shared-configuration comparison (lines 413–418 and 1028–1030).
+- The objective is an explanation score conditioned on observed targets, not a normalized token likelihood; fitted responsibilities are not calibrated copying-event rates (lines 40–43 and 1024–1027).
+- The method only captures one contiguous insertion, deletion or substitution plus exact copying; multi-site edits are outside the model (lines 1031–1033).
+
+### Updated replication decision
+Do not implement the complete Chunaev model as a competing likelihood until its exact code, data manifest and licence are verified. A useful small independent check is instead a **frozen shared-configuration diagnostic**: use the pinned Naibbe revision already required by this project, train on one Latin author/work and test on a different Latin work, with no chapter/folio boundary crossings; compare uniform, cryptographic/card-weighted and linguistic/trigram weighting under identical candidate windows and smoothing. Report exact-copy mass, edited-copy mass, edit-position shares and boundary sensitivity separately. This does not reproduce Chunaev's method; it tests whether the specific Naibbe mechanism can reproduce the signature under our own matched split.
+
+No experiment is counted by this literature audit. No EXP or frozen source was modified.
