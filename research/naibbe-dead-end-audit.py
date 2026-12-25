@@ -106,6 +106,16 @@ def main():
             "longest_prefix_of_emittable_inventory_token": longest_inventory_prefix(suffix, inverse),
         })
 
+    BLIND_PILOT_PATH = ROOT / "research/naibbe-blind-inverse-pilot.py"
+    blind_source = BLIND_PILOT_PATH.read_text(encoding="utf-8")
+    blind_findings = {
+        "blind_pilot_sha256": hashlib.sha256(BLIND_PILOT_PATH.read_bytes()).hexdigest(),
+        "uses_cipher_split": "cipher.split()" in blind_source,
+        "uses_respace_line": "mod.respace_line(" in blind_source,
+        "reports_only_3pct_space_deletion": "3% deletion only" in blind_source,
+        "tracks_deck_permutation_state": any(x in blind_source for x in ("deck_state", "draw_index", "reshuffle_state")),
+        "interpretation": "If cipher.split() is used after respace_line, surviving ciphertext separators are exposed to the decoder; this is not a fully separator-blind line inverse. Absence of deck-state tracking means this pilot is not a stateful inverse of the 78-card process."
+    }
     result = {
         "task": "Naibbe v2 inverse audit with encryptor-emittable token inventory",
         "pilot_script_sha256": hashlib.sha256(PILOT_PATH.read_bytes()).hexdigest(),
@@ -118,7 +128,7 @@ def main():
         "emittable_inverse_token_types": len(inverse),
         "ambiguous_bigram_token_types_excluded": rejected_ambiguous,
         "bigram_tokens_colliding_with_unigrams_excluded": rejected_unigram_collision,
-        "failure_details": failures,
+        "failure_details": failures,\n        "blind_inverse_code_audit": blind_findings,
         "method": [
             "Uses the pinned Naibbe v2 tables and the exact P0 EVA parser from the frozen pilot.",
             "Includes a bigram token only if the upstream UNAMBIGUOUS=True encryptor can accept its unique pair.",
