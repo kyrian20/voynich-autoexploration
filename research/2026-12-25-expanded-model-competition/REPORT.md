@@ -149,3 +149,21 @@ Independent count on our ZL3b source (which matches the archive's 5,385 locus re
 These are parser-sensitivity counts, not a claim that every marker is a distinct semantic word. The spec defines a boundary; whether a drawing-interrupted boundary should be pooled with confident periods or uncertain commas remains a separate modelling choice. We must report all three classes separately and compare both the paper's original parser and the specification-compliant parser. Until the paired runs finish, no headline result from the upstream script is accepted as fully replicated.
 
 This is also a warning for our own Naibbe pipeline: do not flatten markup before extracting word-boundary evidence. Preserve locus, page, quire, paragraph, separator class and the raw span so every token can be traced back to the transliteration.
+
+
+## 10. De Stefano parser audit — an additional reproducibility issue
+
+We inspected the pinned `voynich_mechanism/data.py` rather than relying only on the paper summary. Its `_line_words()` removes `<%>` and `<$>`, then splits only on periods. It does not preserve the IVTFF word-space semantics of `<->`/`<~>`. Its `parse_loci()` also accepts every locus whose ID matches a folio/line pattern, without checking the locus type. IVTFF distinguishes P paragraph lines from L labels and C/R circular/radial text; the latter should not silently enter a line-position benchmark.
+
+### Exact count check on our local IT2a extraction
+
+The file is `data/transcriptions/eva_it2a.txt` (header says extracted from `LSI_ivtff_0d.txt`). Its byte identity with the upstream `IT2a-n.txt` requested by the README is not yet verified, so this is a parser stress test on our local version, not a full replication.
+
+- Pinned parser logic reproduces the published summary exactly: **4,371 eligible loci, 35,387 tokens**.
+- That file contains **875 `<->` drawing-space markers** and no `<~>`. Under IVTFF semantics, preserving these as separators yields **4,389 eligible loci, 36,955 tokens** (+1,568 tokens, +18 eligible loci).
+- The pinned parser does not filter locus type. The source has 4,118 P-type loci (P0 3,884; P1 72; Pb 123; Pc 17; Pr 12; Pt 10) and 1,097 non-P loci (labels plus circular/radial text). Of the P records, 4,083 pass the two-token filter and contain 32,924 tokens under the pinned logic; preserving drawing spaces gives 4,090 lines and 34,384 tokens.
+- Restricting to P0 alone gives 3,875 eligible lines / 31,927 tokens under the pinned logic, versus 3,881 / 33,380 when drawing spaces are preserved.
+
+The two-token filter removes many single-word labels, but it does not prevent multiword labels or circular/radial loci from entering the model's "line" collection. These are not necessarily invalid text data; they are different physical/layout strata and must be analysed separately. For any line-position claim, report all-locus, P-only, and P0-only results. For a general text-generation claim, retain the other types as separate strata rather than mixing them into a single line sequence.
+
+**Implication:** do not take De Stefano's published validation JSON as a fully reproduced result until (a) the exact IT2a-n source is pinned and compared, (b) `<->` is represented as a drawing-interrupted word space, and (c) the locus-type inclusion policy is made explicit and re-run. This does not invalidate the proposed stroke or stock-flow generators; it narrows what their current validation can establish.
