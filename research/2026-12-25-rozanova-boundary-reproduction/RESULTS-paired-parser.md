@@ -40,7 +40,7 @@ The second arm makes the minimal parser correction required by IVTFF: replace `<
 ## Consequence for our own experiments
 
 - Use `scripts/ivtff_lossless.py` as the primary parser. It already classifies `<->` and `<~>` as `drawing_space` and preserves their source spans.
-- Mark legacy `exp_170` and `exp_172` parsing as unsuitable for new claims until rerun: their `text.split('.')`/prefix-regex parser does not represent drawing-space boundaries correctly and can leave paragraph markers attached to tokens.
+- Mark legacy `exp_170` and `exp_172` parsing as unsuitable for new claims until rerun. On our ZL3b file, their `text.split('.')`/prefix-regex parser drops the first word on all **740** paragraph-start lines because it begins with `<%>`; leaves the paragraph-end marker attached to final tokens (masking **48** final `-am` forms); and merges **670** alphanumeric spans across drawing-space markers. This directly contaminates line-initial, line-final and word/bigram metrics. The newer common battery uses the lossless parser and is not affected by this specific bug.
 - The newer `common_battery_2026_10_22` already uses the lossless parser and a separate comma split/join sensitivity. Its result is still NEGATIVE for discrimination because the word-permutation control passes the four-metric primary; it is not evidence for Naibbe.
 - Next model experiment: rerun the Naibbe controls using the corrected boundary layer, include Averyanov's reuse/sandhi/noise components as separate ablations, and evaluate on many held-out physical bifolia. Keep the 78-card and 52-card Naibbe variants distinct.
 
