@@ -1,5 +1,7 @@
 # Investigación computacional del Manuscrito Voynich
 
+**Bibliografía externa incorporada — 25-12-2026:** [dossier de Carvalho (80 experimentos), Greshko/Naibbe, Layfield–Davis, Bowern–Lindemann, Yale Dataverse y Timm; evaluación crítica, licencias y prioridades reproducibles](research/2026-12-25-external-literature-intake/REPORT.md). Primera ingesta estructurada; ampliar y auditar fuentes antes de considerar exhaustiva la revisión.
+
 **Dirección de investigación — 25-10-2026:** [estrategia de desciframiento y contribución verificable](research/DECIPHERMENT_AND_RECOGNITION_STRATEGY_2026-10-25.md). Priorizar pruebas que distingan explicaciones y una aportación reproducible para revisión externa. El [piloto visual](research/protocols/semantic-anchor-study.md) permanece **BLOCKED** y deja de ser el eje exclusivo: no continuar máscaras sin revisión y anotadores independientes disponibles. No hay traducción validada ni garantía de reconocimiento. Esta decisión no desactiva automatizaciones.
 
 Repositorio de trabajo: `kyrian20/voynich-autoexploration` (rama `master`).
