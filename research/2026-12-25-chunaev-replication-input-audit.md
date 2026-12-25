@@ -101,3 +101,30 @@ These policies must be implemented and unit-tested exactly before any result com
 - [ ] Run conservative segment-partitioned analysis first; unrestricted comparison second.
 
 This correction supersedes the earlier suggestion in this file that ZL3b is the paper-matched primary EVA input.
+
+
+## Algorithm specification extracted from the paper (2026-12-25)
+
+The full paper text was inspected for Sections 3.3–3.8, 4.1–4.3 and Appendix C/D. This is now sufficiently detailed to write conformance tests before fitting:
+
+- **Candidate search:** for each target, inspect the preceding (W) tokens; discard length differences above ED; exact copies bypass the q-gram filter; otherwise require character-bigram Jaccard ≥ 0.15; use LCP then non-overlapping LCS to define one contiguous edit block; reject when max(deleted length, inserted length) > ED or their sum > BL.
+- **Position class:** beginning if LCP=0; middle if LCP>0 and LCS>0; end if LCP>0 and LCS=0. This deterministic alignment is a convention, not a claim about historical editing.
+- **Score:** background plus a copy sum over compatible source-rule pairs; the source recency kernel is exponential and normalized over distinct compatible source positions, not all preceding tokens.
+- **Character background:** BO=2 or 3, alphabet fixed from the comparison sample including held-out characters, additive character pseudocount 0.25.
+- **Fitting:** EM-style responsibility updates; Beta(1,1) smoothing for copy gate; Dirichlet-style rule smoothing with total pseudo-mass 0.5 and complexity weights exp(-lambda * edit length); distance half-life regularizer centred at 50 tokens, log-scale width 1, bounded [2,500]; two stages with emission floors 1e-2 then 5e-4; at most 25 iterations per stage; convergence threshold 1e-4 log score per token; pruning between stages and after final fit.
+- **Candidate score compatibility, initialization, rule-length definitions, parameter boxes, selected W/ED/BL/lambda and thresholds** must be extracted from the complete appendices and/or verified against the author's code before coding a faithful replica. Do not fill missing settings by guesswork.
+
+### Paper's own validation limitations that our protocol will strengthen
+
+The paper says source-specific configurations are selected on selection blocks; for sources above the cap, held-out samples are assembled from deterministic evenly spaced 5,000-token blocks, so some evaluation tokens may have contributed to configuration selection. Its unrestricted Voynich analysis permits candidate windows to cross folio and paragraph boundaries. The surrogate comparisons use selected configurations without repeating selection, and zero exceedances among 199 draws are not zero tail probability. Its bootstrap intervals omit uncertainty from initial rule discovery. These are explicit reasons to add a genuinely disjoint folio-level discovery/tuning/test split, rerun selection inside null replicates where feasible, and report rule-discovery uncertainty separately.
+
+### Reproduction target order
+
+1. **Conformance first:** exact Appendix D counts: EVA 39,131 and v101 40,767; source versions ZL3a and GC2a respectively.
+2. **Algorithm unit tests:** LCP/LCS signatures, q-gram filter, source-window edge conditions, score normalization, responsibilities summing to one, and parameter-update invariants.
+3. **Positive controls:** reproduce embedded-rule generator recovery before Voynich comparisons.
+4. **Negative and comparator controls:** natural language and Naibbe, with identical frozen configurations in a shared-parameter comparison; paper-selected configurations remain a separate reference track.
+5. **Primary conservative analysis:** split by folio groups and prohibit candidate links across folio, paragraph and line boundaries; report EVA and v101 separately. A line/paragraph-only restriction can be a secondary sensitivity because the manuscript's line structure may itself be relevant.
+6. **Secondary paper comparability analysis:** reproduce unrestricted settings, clearly labelled as boundary-crossing and not the strongest independent test.
+
+The paper itself recommends shared configurations, exact-copy-only comparisons, normalized source-selection models, and blocks longer than the search window as future work (Section 8). We should implement these as explicit robustness checks, not conflate them with exact reproduction.
