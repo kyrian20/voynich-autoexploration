@@ -9,7 +9,7 @@
 
 ## Run status
 
-<badge>SUCCESS — exact upstream script</badge>
+**Status: SUCCESS — exact upstream script.**
 
 The pinned `reproduce_space_sensitivity.py` completed with its default 50 randomizations. All steps, including source hashing and artifact upload, succeeded.
 
