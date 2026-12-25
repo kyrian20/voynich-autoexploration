@@ -7,6 +7,8 @@ and retains every plaintext alternative for each emitted glyph token.
 """
 import hashlib
 import importlib.util
+import contextlib
+import io
 import json
 import math
 import pathlib
@@ -23,7 +25,9 @@ SEEDS = (19, 2706, 20261225)
 
 spec = importlib.util.spec_from_file_location("naibbe_pinned", SRC)
 mod = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(mod)
+# The pinned upstream module prints a diagnostic during import; keep stdout JSON-only.
+with contextlib.redirect_stdout(io.StringIO()):
+    spec.loader.exec_module(mod)
 
 
 def sha(path):
