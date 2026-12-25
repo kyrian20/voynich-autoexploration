@@ -62,3 +62,42 @@ Even if the copy-transform mass is reproduced, it establishes only a pattern und
 - [ ] Held-out multi-corpus execution.
 
 This checkpoint is an audit artifact only. No scientific result is claimed.
+
+
+## Critical source-code discovery and correction (2026-12-25)
+
+The paper's Data and code availability statement points to the author's implementation and retained artifacts:
+https://gitlab.com/aipetr/markov_rule_mining
+
+The linked GitLab project could not be inspected through the connected GitHub repository interface in this session. Its existence is verified by the paper, but its contents, license, commit, and executable reproduction instructions are **not yet verified**. Do not describe the implementation as independently reproduced until that repository is inspected and pinned.
+
+### Important corpus correction
+
+The paper does **not** use the repository's preferred ZL3b EVA file as its primary EVA source. Appendix D explicitly identifies ZL release **3a**, IVTFF 2.0, EVA, with 39,131 final tokens. The local project manifest identifies:
+- `data/transcriptions/zl3a.txt` as ZL3a (blob `fe09c6a2f7fbc9649eecbe0c97147e00a3a86934`).
+- `data/transcriptions/eva_zl3b.txt` as ZL3b (blob `2a4533ab9bdfa85db9bad602d590978953055df1`), a different release.
+
+Therefore the earlier statement that ZL3b was the paper-matched EVA input was incorrect. For a faithful reproduction, use ZL3a, and keep ZL3b as a separately labelled sensitivity analysis. The paper's v101 source is GC release 2a; verify that the local `v101_claston.txt` is byte-for-byte/source-version compatible before treating it as the same input.
+
+### Further methodological finding
+
+The paper's own introduction states that the headline unrestricted comparison is not the whole result: in the segment-partitioned comparison, **only EVA** retains the reported contrast against natural-language baselines. Its unrestricted headline EVA/v101 fits permit candidate windows to cross folio and paragraph boundaries, which the paper itself lists as a limitation. The primary independent test should therefore be conservative and boundary-respecting, with unrestricted results reported only as a comparability appendix.
+
+The paper's Appendix D also shows consequential normalization choices:
+- EVA treats sequences such as `ch` and `sh` as multiple transcription characters, not atomic glyph units.
+- Bracketed readings systematically take the first alternative; question marks are removed; several IVTFF metadata and annotation types are filtered.
+- v101 preserves case and a larger symbol alphabet.
+These policies must be implemented and unit-tested exactly before any result comparison. The repository's parser manifest describes a newer ZL3b-oriented workflow and is not by itself proof that the paper's ZL3a cleaning is matched.
+
+### Updated status
+
+- [x] Located author code/data repository from the paper.
+- [x] Identified and corrected the ZL3a vs ZL3b source mismatch.
+- [x] Identified a key sensitivity: segment-partitioned contrast is reported only for EVA.
+- [ ] Inspect and pin the author's GitLab repository, license, commit and retained artifacts.
+- [ ] Verify local v101 source/version and byte-level SHA-256 for all exact inputs.
+- [ ] Reproduce Appendix D token counts (EVA 39,131; v101 40,767) before modelling.
+- [ ] Implement exact candidate mining/EM and verify synthetic-control recovery.
+- [ ] Run conservative segment-partitioned analysis first; unrestricted comparison second.
+
+This correction supersedes the earlier suggestion in this file that ZL3b is the paper-matched primary EVA input.
