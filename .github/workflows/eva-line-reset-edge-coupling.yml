@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - ".github/workflows/eva-line-reset-edge-coupling.yml"
       - "research/2026-12-25-kummervold-line-reset-audit/**"
       - "scripts/ivtff_lossless.py"
       - "scripts/audit_token_policy_sensitivity.py"
