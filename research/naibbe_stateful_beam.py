@@ -30,7 +30,12 @@ def infer(candidate_rows, language_logprob, beam_width=256):
             state=dict(zip(keys,path.state))
             for cand in row:
                 cls=cand["deck_class"]
-                post, deck_lp=draw(state,cls)
+                try:
+                    post, deck_lp=draw(state,cls)
+                except ValueError:
+                    # This candidate class is impossible in the remaining deck.
+                    # Discard the path; do not fail the whole beam search.
+                    continue
                 plain=cand["plaintext"]
                 if not plain:
                     continue
