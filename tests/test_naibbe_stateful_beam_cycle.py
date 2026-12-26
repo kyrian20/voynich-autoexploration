@@ -32,13 +32,11 @@ class FullCycleBeamTests(unittest.TestCase):
         self.assertIsNone(result)
 
     def test_unavailable_candidate_does_not_kill_an_available_alternative(self):
-        sequence = []
-        for cls, count in INITIAL.items():
-            sequence.extend([cls] * count)
+        sequence = ["alpha"] * INITIAL["alpha"]
         rows = [[{"deck_class": cls, "plaintext": "x"}] for cls in sequence]
         rows.append([
-            {"deck_class": "beta1", "plaintext": "impossible"},
-            {"deck_class": "alpha", "plaintext": "valid"},
+            {"deck_class": "alpha", "plaintext": "impossible"},
+            {"deck_class": "beta1", "plaintext": "valid"},
         ])
         result = infer(rows, flat, beam_width=4)
         self.assertIsNotNone(result)
