@@ -5,7 +5,7 @@ import tempfile
 from pathlib import Path
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from scripts.check_corpus_integrity import verify, unique_keys, verify_frozen_manifest, FROZEN_CORPUS
+from scripts.check_corpus_integrity import (verify, unique_keys, verify_frozen_manifest, FROZEN_CORPUS, verify_supplemental_manifest, SUPPLEMENTAL_CORPUS)
 class CorpusIntegrity(unittest.TestCase):
     def test_mutation_missing_and_unregistered_input_rejected(self):
         with tempfile.TemporaryDirectory() as d:
@@ -140,6 +140,18 @@ class CorpusIntegrity(unittest.TestCase):
         errors = verify_frozen_manifest(manifest)
         self.assertIn('Frozen manifest version/source changed without review', errors)
         self.assertIn('Unreviewed corpus added to frozen manifest: data/reference_corpora/latin/extra.txt', errors)
+
+    def test_sallust_additive_corpus_has_independent_reviewed_lock(self):
+        root = Path(__file__).resolve().parents[1]
+        manifest = json.loads((root/'research/REFERENCE_CORPUS_SUPPLEMENTAL_LOCK.json').read_text(encoding='utf-8'), object_pairs_hook=unique_keys)
+        self.assertEqual(verify_supplemental_manifest(manifest), [])
+        self.assertEqual(set(SUPPLEMENTAL_CORPUS), {'data/reference_corpora/latin/sallust_catilina_10_sections.txt'})
+        changed = json.loads(json.dumps(manifest))
+        changed['files'][0]['sha256'] = '0'*64
+        self.assertIn('Supplemental corpus metadata changed without review: data/reference_corpora/latin/sallust_catilina_10_sections.txt', verify_supplemental_manifest(changed))
+        changed = json.loads(json.dumps(manifest))
+        changed['files'].append(dict(changed['files'][0], path='data/reference_corpora/latin/unreviewed.txt'))
+        self.assertIn('Unreviewed supplemental corpus: data/reference_corpora/latin/unreviewed.txt', verify_supplemental_manifest(changed))
 
     def test_duplicate_json_keys_rejected(self):
         with self.assertRaises(ValueError):
