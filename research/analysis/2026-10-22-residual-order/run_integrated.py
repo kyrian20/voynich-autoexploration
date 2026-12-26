@@ -22,26 +22,42 @@ def scientific_compare(expected,actual):
 
 
 def reference_audit_compare(expected, actual):
-    """Keep corpus facts and historical hits strict; report additive inventory."""
+    """Keep historical corpus facts strict while allowing additive inventory."""
     def split(audit):
         facts = dict(audit)
+        files = facts.pop('files')
         rows = facts.pop('static_references')
-        declared = facts.pop('distinct_scripts_with_direct_reference')
-        indexed = {(row['script'], row['input']): row for row in rows}
-        if len(indexed) != len(rows):
+        declared_files = facts.pop('issue_files')
+        declared_scripts = facts.pop('distinct_scripts_with_direct_reference')
+        file_index = {row['path']: row for row in files}
+        reference_index = {(row['script'], row['input']): row for row in rows}
+        if len(file_index) != len(files):
+            raise ValueError('Duplicate corpus file inventory path')
+        if len(reference_index) != len(rows):
             raise ValueError('Duplicate static reference')
-        if declared != len({row['script'] for row in rows}):
+        if declared_files != sum(1 for row in files if row.get('issue')):
+            raise ValueError('Incorrect issue-file count')
+        if declared_scripts != len({row['script'] for row in rows}):
             raise ValueError('Incorrect static-reference script count')
-        return facts, indexed
+        return facts, file_index, reference_index
 
-    expected_facts, historical = split(expected)
-    actual_facts, current = split(actual)
+    expected_facts, historical_files, historical_refs = split(expected)
+    actual_facts, current_files, current_refs = split(actual)
     compare(expected_facts, actual_facts)
-    for key, row in historical.items():
-        if key not in current:
+
+    for key, row in historical_files.items():
+        if key not in current_files:
+            raise ValueError(f'Historical corpus inventory entry missing: {key}')
+        compare(row, current_files[key], f'$.files[{key!r}]')
+    for key, row in historical_refs.items():
+        if key not in current_refs:
             raise ValueError(f'Historical static reference missing: {key}')
-        compare(row, current[key], f'$.static_references[{key!r}]')
-    return [current[key] for key in sorted(current.keys() - historical.keys())]
+        compare(row, current_refs[key], f'$.static_references[{key!r}]')
+
+    return {
+        'added_corpus_files': [current_files[key] for key in sorted(current_files.keys() - historical_files.keys())],
+        'added_static_references': [current_refs[key] for key in sorted(current_refs.keys() - historical_refs.keys())],
+    }
 
 
 def validate_source_reuse(root,inputs,review):
@@ -50,12 +66,18 @@ def validate_source_reuse(root,inputs,review):
     if len(names)!=len(set(names)):
         raise ValueError('Duplicate identity-review paths')
     root=root.resolve()
+    data_root=(root/'data').resolve()
+    # The canonical data directory itself must not be a symlink outside the repo.
+    if not data_root.is_relative_to(root):
+        raise ValueError('Canonical data directory resolves outside repository')
     for entry in inputs['raw_sources']:
         name=entry['path']
         if name in names:
             raise ValueError(f'Source requires identity/use adjudication: {name}')
         path=(root/name).resolve()
-        if not path.is_relative_to(root/'data'):
+        # Resolve both sides before checking containment to reject traversal and
+        # symlink escapes, including symlinks located inside the data tree.
+        if not path.is_relative_to(data_root):
             raise ValueError('Source outside canonical data tree')
         if hashlib.sha256(path.read_bytes()).hexdigest()!=entry['sha256']:
             raise ValueError(f'Corpus drift: {name}')
@@ -83,12 +105,12 @@ def run(args,out):
     command([BLOCK/'prepare_inputs.py','--repo',ROOT,'--out',out])
     compare(inputs,json.loads((out/'inputs.json').read_text()))
     command([BLOCK/'audit_reference_identity.py','--repo',ROOT],out/'reference_identity_audit.json')
-    added_references = reference_audit_compare(
+    inventory_additions = reference_audit_compare(
         json.loads((BLOCK/'reference_identity_audit.json').read_text()),
         json.loads((out/'reference_identity_audit.json').read_text()))
-    (out/'static-reference-additions.json').write_text(
-        json.dumps({'status':'STATIC_MENTIONS_NOT_PROOF_OF_EXECUTION',
-                    'added_references':added_references},indent=2)+'\n')
+    (out/'reference-inventory-additions.json').write_text(
+        json.dumps({'status':'ADDITIVE_INVENTORY_ONLY_NOT_PROOF_OF_EXECUTION',
+                    **inventory_additions},indent=2)+'\n')
     for stem in ('residual_order','residual_order_calibrated'):
         actual=out/(stem+'_results.json')
         command([BLOCK/(stem+'.py')],actual)
@@ -97,7 +119,8 @@ def run(args,out):
              'canonical_corpora_reused':len(inputs['raw_sources']),
              'raw_corpus_copies_added':0,'prepared_inputs_reproduced':True,
              'historical_reference_identity_audit_reproduced':True,
-             'new_static_references':len(added_references),
+             'new_corpus_inventory_entries':len(inventory_additions['added_corpus_files']),
+             'new_static_references':len(inventory_additions['added_static_references']),
              'V1_and_V2_results_reproduced':True,'commands':commands}
     (out/'integration-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(json.dumps({key:value for key,value in receipt.items() if key!='commands'},indent=2))

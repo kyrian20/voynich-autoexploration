@@ -1,12 +1,15 @@
 name: Naibbe stateful deck primitives
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "research/naibbe_stateful_*.py"
+      - "tests/test_naibbe_stateful_*.py"
+      - ".github/workflows/naibbe-stateful-deck.yml"
   push:
     paths:
-      - "research/naibbe_stateful_deck.py"
-      - "tests/test_naibbe_stateful_deck.py"
-      - "research/naibbe_stateful_beam.py"
-      - "tests/test_naibbe_stateful_beam.py"
+      - "research/naibbe_stateful_*.py"
+      - "tests/test_naibbe_stateful_*.py"
       - ".github/workflows/naibbe-stateful-deck.yml"
 permissions:
   contents: read
@@ -21,7 +24,7 @@ jobs:
       - name: Test exact deck transitions
         run: python -m unittest discover -s tests -p "test_naibbe_stateful_*.py" -v
       - name: Hash sources
-        run: sha256sum research/naibbe_stateful_deck.py research/naibbe_stateful_beam.py tests/test_naibbe_stateful_deck.py tests/test_naibbe_stateful_beam.py > naibbe-stateful-hashes.txt
+        run: sha256sum research/naibbe_stateful_deck.py research/naibbe_stateful_beam.py tests/test_naibbe_stateful_deck.py tests/test_naibbe_stateful_beam.py tests/test_naibbe_stateful_beam_cycle.py > naibbe-stateful-hashes.txt
       - uses: actions/upload-artifact@v4
         with:
           name: naibbe-stateful-deck-receipt

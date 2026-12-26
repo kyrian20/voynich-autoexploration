@@ -1,6 +1,5 @@
 """Beam inference over Naibbe finite-deck states; candidates are supplied by a glyph inverse."""
 from __future__ import annotations
-import math
 from dataclasses import dataclass
 
 from naibbe_stateful_deck import INITIAL, draw
@@ -15,9 +14,9 @@ class Path:
 def infer(candidate_rows, language_logprob, beam_width=256):
     """Infer a class/plaintext path jointly with deck depletion.
 
-    candidate_rows[t] contains dicts: deck_class, plaintext, log_emission.
-    language_logprob(previous_char, next_char) returns a log probability.
-    This is a bounded beam approximation, not exact posterior inference.
+    Candidate classes unavailable in a particular beam state are impossible
+    transitions and are discarded. If every transition is impossible, return
+    None. This is a bounded beam approximation, not exact posterior inference.
     """
     if beam_width < 1:
         raise ValueError("beam_width must be positive")
@@ -30,7 +29,14 @@ def infer(candidate_rows, language_logprob, beam_width=256):
             state=dict(zip(keys,path.state))
             for cand in row:
                 cls=cand["deck_class"]
-                post, deck_lp=draw(state,cls)
+                try:
+                    post, deck_lp=draw(state,cls)
+                except ValueError as exc:
+                    # An exhausted class is an impossible candidate, not a
+                    # fatal error for other paths in the beam.
+                    if str(exc).startswith("deck class unavailable: "):
+                        continue
+                    raise
                 plain=cand["plaintext"]
                 if not plain:
                     continue

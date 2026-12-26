@@ -1,6 +1,13 @@
 name: Naibbe pinned source smoke
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'research/vendor/naibbe-*'
+      - 'research/naibbe_stateful_*.py'
+      - 'tests/test_naibbe_*.py'
+      - 'references/naibbe_tables.csv'
+      - '.github/workflows/naibbe-pinned-smoke.yml'
   push:
     branches: [master]
     paths:
