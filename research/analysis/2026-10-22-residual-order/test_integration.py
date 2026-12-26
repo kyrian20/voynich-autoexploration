@@ -140,6 +140,37 @@ class IntegrationContracts(unittest.TestCase):
                 ]},
             )
 
+    def test_symlink_escape_from_canonical_data_tree_is_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / 'repo'
+            data = root / 'data'
+            data.mkdir(parents=True)
+            outside = Path(d) / 'outside.txt'
+            outside.write_text('external')
+            link = data / 'linked.txt'
+            link.symlink_to(outside)
+            inputs = {'raw_sources': [{
+                'path': 'data/linked.txt',
+                'sha256': hashlib.sha256(b'external').hexdigest(),
+            }]}
+            review = {'excluded_from_new_language_baselines': []}
+            with self.assertRaises(ValueError):
+                validate_source_reuse(root, inputs, review)
+
+    def test_symlinked_data_root_outside_repository_is_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / 'repo'
+            root.mkdir()
+            outside = Path(d) / 'outside'
+            outside.mkdir()
+            (root / 'data').symlink_to(outside, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                validate_source_reuse(
+                    root,
+                    {'raw_sources': []},
+                    {'excluded_from_new_language_baselines': []},
+                )
+
 
 if __name__ == '__main__':
     unittest.main()
