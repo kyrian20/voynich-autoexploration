@@ -159,6 +159,12 @@ def bigram_paths(state: dict[str, int], accepted_pair: tuple[str, str],
     if retry_cap < 0 or beam_width < 1:
         raise ValueError("retry_cap must be >= 0 and beam_width must be positive")
     _validate_state(state, initial)
+    if any(first not in initial or second not in initial
+           for first, second in rejected_pairs):
+        rejected_pairs = tuple(
+            (first, second) for first, second in rejected_pairs
+            if first in initial and second in initial
+        )
     rejected_pairs = tuple(rejected_pairs)
     frontier = [(dict(state), 0.0, 0)]
     completed = []
@@ -200,6 +206,9 @@ def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
     """
     if language_logprob is None:
         language_logprob = lambda _previous, _next: 0.0
+    # Ciphertext whitespace may be deleted or spuriously inserted; parse the
+    # continuous glyph stream rather than treating those marks as plaintext spaces.
+    glyph_stream = "".join(glyph_stream.split())
     unigrams, bigrams, rejected, _, _ = build_catalog(glyph_map)
     glyphs = sorted(set(unigrams) | set(bigrams), key=lambda value: (-len(value), value))
     keys = tuple(initial)
