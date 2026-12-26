@@ -115,7 +115,8 @@ def run(args,out):
              'canonical_corpora_reused':len(inputs['raw_sources']),
              'raw_corpus_copies_added':0,'prepared_inputs_reproduced':True,
              'historical_reference_identity_audit_reproduced':True,
-             'new_static_references':len(added_references),
+             'new_static_references':len(additions['added_references']),
+             'new_corpus_inventory_files':len(additions['added_files']),
              'V1_and_V2_results_reproduced':True,'commands':commands}
     (out/'integration-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(json.dumps({key:value for key,value in receipt.items() if key!='commands'},indent=2))
