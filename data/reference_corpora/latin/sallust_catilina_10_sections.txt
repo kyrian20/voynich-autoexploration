@@ -1,0 +1,14 @@
+# Source: Sallust, Bellum Catilinae, ed. Axel W. Ahlberg (1919).
+# Perseus Digital Library, canonical-latinLit commit ec4cd4eacc2fb15239e769bb45e8cc4770ee2412.
+# Source blob 24f549cff472edfc16ec452aa49766de53429f3c; CC BY-SA 4.0.
+# First ten eligible sections, normalized: lowercase, diacritics removed, j>i, k>c, w>v.
+omnis homines qui sese student praestare ceteris animalibus summa ope niti decet ne vitam silentio transeant veluti pecora quae natura prona atque ventri oboedientia finxit
+sed nostra omnis vis in animo et corpore sita est animi imperio corporis servitio magis utimur alterum nobis cum dis alterum cum beluis commune est
+quo mihi rectius videtur ingeni quam virium opibus gloriam quaerere et quoniam vita ipsa qua fruimur brevis est memoriam nostri quam maxume longam efficere
+nam divitiarum et formae gloria fluxa atque fragilis est virtus clara aeternaque habetur
+sed diu magnum inter mortalis certamen fuit vine corporis an virtute animi res militaris magis procederet
+nam et prius quam incipias consulto et ubi consulueris mature facto opus est
+igitur initio reges nam in terris nomen imperi id primum fuit divorsi pars ingenium alii corpus exercebant etiam tum vita hominum sine cupiditate agitabatur sua quoique satis placebant
+postea vero quam in asia cyrus in graecia lacedaemonii et athenienses coepere urbis atque nationes subigere lubidinem dominandi causam belli habere maxumam gloriam in maxumo imperio putare tum demum periculo atque negotiis compertum est in bello plurumum ingenium posse
+quod si regum atque imperatorum animi virtus in pace ita ut in bello valeret aequabilius atque constantius sese res humanae haberent neque aliud alio ferri neque mutari ac misceri omnia cerneres
+nam imperium facile iis artibus retinetur quibus initio partum est

@@ -1,0 +1,49 @@
+name: Naibbe full blind inverse Sallust space-noise pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'research/naibbe-blind-inverse-sallust-noise.py'
+      - 'tests/test_naibbe_space_channel.py'
+      - '.github/workflows/naibbe-sallust-full-inverse-noise.yml'
+      - 'research/vendor/naibbe-v2-5145f526.py'
+      - 'research/vendor/naibbe-tables-5145f526.csv'
+      - 'data/reference_corpora/latin/caesar_de_bello_gallico_latin.txt'
+      - 'data/reference_corpora/latin/sallust_catilina_10_sections.txt'
+permissions:
+  contents: read
+concurrency:
+  group: naibbe-sallust-full-inverse-noise
+  cancel-in-progress: false
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned dependency
+        run: python -m pip install pandas==2.2.3
+      - name: Prepare pinned upstream table path
+        run: |
+          mkdir -p references output
+          cp research/vendor/naibbe-tables-5145f526.csv references/naibbe_tables.csv
+      - name: Test independent space-channel likelihood
+        run: python -m unittest discover -s tests -p 'test_naibbe_space_channel.py' -v
+      - name: Run full Naibbe synthetic inverse pilot twice
+        run: |
+          set -euo pipefail
+          python research/naibbe-blind-inverse-sallust-noise.py > output/result.json
+          python research/naibbe-blind-inverse-sallust-noise.py > output/rerun.json
+          cmp output/result.json output/rerun.json
+          sha256sum research/naibbe-blind-inverse-sallust-noise.py tests/test_naibbe_space_channel.py research/vendor/naibbe-v2-5145f526.py research/vendor/naibbe-tables-5145f526.csv data/reference_corpora/latin/caesar_de_bello_gallico_latin.txt data/reference_corpora/latin/sallust_catilina_10_sections.txt output/result.json > output/hashes.txt
+          cat output/result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: naibbe-sallust-full-inverse-noise
+          path: output/
+          if-no-files-found: error
+          retention-days: 90
