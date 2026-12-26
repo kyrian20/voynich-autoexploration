@@ -22,26 +22,44 @@ def scientific_compare(expected,actual):
 
 
 def reference_audit_compare(expected, actual):
-    """Keep corpus facts and historical hits strict; report additive inventory."""
+    """Preserve historical corpus/reference rows while reporting additive inventory."""
+    def index_rows(rows, key_name, label):
+        indexed = {row[key_name]: row for row in rows}
+        if len(indexed) != len(rows):
+            raise ValueError(f'Duplicate {label}')
+        return indexed
+
     def split(audit):
         facts = dict(audit)
+        files = facts.pop('files')
         rows = facts.pop('static_references')
         declared = facts.pop('distinct_scripts_with_direct_reference')
-        indexed = {(row['script'], row['input']): row for row in rows}
-        if len(indexed) != len(rows):
-            raise ValueError('Duplicate static reference')
+        file_index = index_rows(files, 'path', 'corpus inventory path')
+        reference_index = index_rows(
+            [(row, (row['script'], row['input'])) for row in rows],
+            1, 'static reference'
+        )
         if declared != len({row['script'] for row in rows}):
             raise ValueError('Incorrect static-reference script count')
-        return facts, indexed
+        return facts, file_index, reference_index
 
-    expected_facts, historical = split(expected)
-    actual_facts, current = split(actual)
+    expected_facts, historical_files, historical_refs = split(expected)
+    actual_facts, current_files, current_refs = split(actual)
     compare(expected_facts, actual_facts)
-    for key, row in historical.items():
-        if key not in current:
+
+    for path, row in historical_files.items():
+        if path not in current_files:
+            raise ValueError(f'Historical corpus inventory row missing: {path}')
+        compare(row, current_files[path], f'$.files[{path!r}]')
+
+    for key, (row, _) in historical_refs.items():
+        if key not in current_refs:
             raise ValueError(f'Historical static reference missing: {key}')
-        compare(row, current[key], f'$.static_references[{key!r}]')
-    return [current[key] for key in sorted(current.keys() - historical.keys())]
+        compare(row, current_refs[key][0], f'$.static_references[{key!r}]')
+
+    added_files = [current_files[key] for key in sorted(current_files.keys() - historical_files.keys())]
+    added_references = [current_refs[key][0] for key in sorted(current_refs.keys() - historical_refs.keys())]
+    return {'added_files': added_files, 'added_references': added_references}
 
 
 def validate_source_reuse(root,inputs,review):
