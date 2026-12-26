@@ -108,7 +108,7 @@ def run(args,out):
     for stem in ('residual_order','residual_order_calibrated'):
         actual=out/(stem+'_results.json')
         command([BLOCK/(stem+'.py')],actual)
-        scientific_compare(json.loads((BLOCK/(stem+'_results.json')).read_text(),json.loads(actual.read_text()))
+        scientific_compare(json.loads((BLOCK/(stem+'_results.json')).read_text()),json.loads(actual.read_text()))
     receipt={'status':'REPRODUCED_INTEGRATED_NOT_SEMANTIC_VALIDATION',
              'canonical_corpora_reused':len(inputs['raw_sources']),
              'raw_corpus_copies_added':0,'prepared_inputs_reproduced':True,
