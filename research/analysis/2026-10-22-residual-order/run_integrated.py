@@ -101,12 +101,12 @@ def run(args,out):
     command([BLOCK/'prepare_inputs.py','--repo',ROOT,'--out',out])
     compare(inputs,json.loads((out/'inputs.json').read_text()))
     command([BLOCK/'audit_reference_identity.py','--repo',ROOT],out/'reference_identity_audit.json')
-    added_references = reference_audit_compare(
+    additions = reference_audit_compare(
         json.loads((BLOCK/'reference_identity_audit.json').read_text()),
         json.loads((out/'reference_identity_audit.json').read_text()))
     (out/'static-reference-additions.json').write_text(
         json.dumps({'status':'STATIC_MENTIONS_NOT_PROOF_OF_EXECUTION',
-                    'added_references':added_references},indent=2)+'\n')
+                    **additions},indent=2)+'\\n')
     for stem in ('residual_order','residual_order_calibrated'):
         actual=out/(stem+'_results.json')
         command([BLOCK/(stem+'.py')],actual)
