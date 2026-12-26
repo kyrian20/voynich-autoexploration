@@ -50,6 +50,54 @@ FROZEN_CORPUS = {
     "data/transcriptions/zl3a.txt": (411710, "56419297682d338ff1a0a17f5ae251e3ee3e2c5bf05a62db04c5385ef30b36a2", "FROZEN_BYTES_NOT_SCIENTIFICALLY_VALIDATED"),
 }
 
+# Additive corpus lock kept separate from the original frozen 14-file baseline.
+SUPPLEMENTAL_MANIFEST = ROOT / 'research/REFERENCE_CORPUS_SUPPLEMENTAL_LOCK.json'
+SUPPLEMENTAL_CORPUS = {
+    "data/reference_corpora/latin/sallust_catilina_10_sections.txt": (
+        1784,
+        "b845988e9a928195faea10c7933c68ac67cdc58719af7593da4bf8db9b740ff1",
+        "FROZEN_BYTES_NOT_SCIENTIFICALLY_VALIDATED",
+        "Sallust, Bellum Catilinae, ed. Axel W. Ahlberg (1919), Perseus Digital Library",
+        "ec4cd4eacc2fb15239e769bb45e8cc4770ee2412",
+        "24f549cff472edfc16ec452aa49766de53429f3f",
+        "CC BY-SA 4.0",
+        "lowercase; remove diacritics; j to i; k to c; w to v; first ten eligible sections",
+    )
+}
+
+
+def verify_supplemental_manifest(manifest):
+    if not isinstance(manifest, dict) or manifest.get("schema_version") != 1:
+        return ["Invalid supplemental corpus manifest schema"]
+    rows = manifest.get("files")
+    if not isinstance(rows, list):
+        return ["Supplemental corpus manifest files missing"]
+    observed = {}
+    errors = []
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("path"), str):
+            errors.append("Invalid supplemental corpus manifest row")
+            continue
+        name = row["path"]
+        if name in observed:
+            errors.append(f"Duplicate supplemental corpus path: {name}")
+        observed[name] = row
+    for name in sorted(set(SUPPLEMENTAL_CORPUS) - set(observed)):
+        errors.append(f"Supplemental corpus removed from lock: {name}")
+    for name in sorted(set(observed) - set(SUPPLEMENTAL_CORPUS)):
+        errors.append(f"Unreviewed supplemental corpus: {name}")
+    fields = ("bytes", "sha256", "status", "source", "source_commit",
+              "source_blob", "license", "normalization")
+    for name, expected in SUPPLEMENTAL_CORPUS.items():
+        row = observed.get(name)
+        if row is None:
+            continue
+        actual = tuple(row.get(field) for field in fields)
+        if actual != expected:
+            errors.append(f"Supplemental corpus metadata changed without review: {name}")
+    return errors
+
+
 
 def verify_frozen_manifest(manifest):
     """Check manifest metadata against an independent, reviewed 14-file lock."""
@@ -139,8 +187,12 @@ def verify(root, manifest):
 
 if __name__=='__main__':
     manifest=json.loads(MANIFEST.read_text(), object_pairs_hook=unique_keys)
-    errors=verify_frozen_manifest(manifest) + verify(ROOT,manifest)
-    print(json.dumps({'files_checked':len(manifest['files']), 'errors':errors,
-        'quarantined':[x['path'] for x in manifest['files'] if x['status']=='BLOCKED_EMPTY_DO_NOT_USE'],
+    supplemental=json.loads(SUPPLEMENTAL_MANIFEST.read_text(), object_pairs_hook=unique_keys)
+    combined={"files": manifest["files"] + supplemental["files"]}
+    errors=(verify_frozen_manifest(manifest)
+            + verify_supplemental_manifest(supplemental)
+            + verify(ROOT, combined))
+    print(json.dumps({'files_checked':len(combined['files']), 'errors':errors,
+        'quarantined':[x['path'] for x in combined['files'] if x['status']=='BLOCKED_EMPTY_DO_NOT_USE'],
         'scope':'Byte identity only; provenance, licensing and IVTFF conformance not certified.'},indent=2))
     raise SystemExit(bool(errors))
