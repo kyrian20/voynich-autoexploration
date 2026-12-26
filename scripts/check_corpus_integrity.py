@@ -59,7 +59,7 @@ SUPPLEMENTAL_CORPUS = {
         "FROZEN_BYTES_NOT_SCIENTIFICALLY_VALIDATED",
         "Sallust, Bellum Catilinae, ed. Axel W. Ahlberg (1919), Perseus Digital Library",
         "ec4cd4eacc2fb15239e769bb45e8cc4770ee2412",
-        "24f549cff472edfc16ec452aa49766de53429f3f",
+        "24f549cff472edfc16ec452aa49766de53429f3c",
         "CC BY-SA 4.0",
         "lowercase; remove diacritics; j to i; k to c; w to v; first ten eligible sections",
     )
