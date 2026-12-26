@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "purpose": "Reviewed additive reference-corpus lock; does not alter the original 14-file frozen corpus baseline.",
+  "files": [
+    {
+      "path": "data/reference_corpora/latin/sallust_catilina_10_sections.txt",
+      "bytes": 1784,
+      "sha256": "b845988e9a928195faea10c7933c68ac67cdc58719af7593da4bf8db9b740ff1",
+      "status": "FROZEN_BYTES_NOT_SCIENTIFICALLY_VALIDATED",
+      "source": "Sallust, Bellum Catilinae, ed. Axel W. Ahlberg (1919), Perseus Digital Library",
+      "source_commit": "ec4cd4eacc2fb15239e769bb45e8cc4770ee2412",
+      "source_blob": "24f549cff472edfc16ec452aa49766de53429f3c",
+      "license": "CC BY-SA 4.0",
+      "normalization": "lowercase; remove diacritics; j to i; k to c; w to v; first ten eligible sections"
+    }
+  ]
+}
