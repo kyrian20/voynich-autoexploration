@@ -35,10 +35,12 @@ def reference_audit_compare(expected, actual):
         rows = facts.pop('static_references')
         declared = facts.pop('distinct_scripts_with_direct_reference')
         file_index = index_rows(files, 'path', 'corpus inventory path')
-        reference_index = index_rows(
-            [(row, (row['script'], row['input'])) for row in rows],
-            1, 'static reference'
-        )
+        reference_index = {}
+        for row in rows:
+            key = (row['script'], row['input'])
+            if key in reference_index:
+                raise ValueError('Duplicate static reference')
+            reference_index[key] = row
         if declared != len({row['script'] for row in rows}):
             raise ValueError('Incorrect static-reference script count')
         return facts, file_index, reference_index
@@ -52,13 +54,13 @@ def reference_audit_compare(expected, actual):
             raise ValueError(f'Historical corpus inventory row missing: {path}')
         compare(row, current_files[path], f'$.files[{path!r}]')
 
-    for key, (row, _) in historical_refs.items():
+    for key, row in historical_refs.items():
         if key not in current_refs:
             raise ValueError(f'Historical static reference missing: {key}')
-        compare(row, current_refs[key][0], f'$.static_references[{key!r}]')
+        compare(row, current_refs[key], f'$.static_references[{key!r}]')
 
     added_files = [current_files[key] for key in sorted(current_files.keys() - historical_files.keys())]
-    added_references = [current_refs[key][0] for key in sorted(current_refs.keys() - historical_refs.keys())]
+    added_references = [current_refs[key] for key in sorted(current_refs.keys() - historical_refs.keys())]
     return {'added_files': added_files, 'added_references': added_references}
 
 
