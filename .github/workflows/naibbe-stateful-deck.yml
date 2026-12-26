@@ -1,12 +1,15 @@
 name: Naibbe stateful deck primitives
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "research/naibbe_stateful_*.py"
+      - "tests/test_naibbe_stateful_*.py"
+      - ".github/workflows/naibbe-stateful-deck.yml"
   push:
     paths:
-      - "research/naibbe_stateful_deck.py"
-      - "tests/test_naibbe_stateful_deck.py"
-      - "research/naibbe_stateful_beam.py"
-      - "tests/test_naibbe_stateful_beam.py"
+      - "research/naibbe_stateful_*.py"
+      - "tests/test_naibbe_stateful_*.py"
       - ".github/workflows/naibbe-stateful-deck.yml"
 permissions:
   contents: read
@@ -14,7 +17,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
