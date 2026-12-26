@@ -64,6 +64,11 @@ class StatefulInverseTests(unittest.TestCase):
         self.assertIsNotNone(result)
         self.assertEqual(result.text, "ab")
         self.assertEqual(result.glyph_tokens, (target,))
+        noisy = target[:2] + " " + target[2:]
+        noisy_result = decode_stream(
+            noisy, glyph_map, initial=initial, retry_cap=0, beam_width=32
+        )
+        self.assertEqual(noisy_result.text, "ab")
 
     def test_pinned_mapping_acceptance_matches_unique_pair_rule(self):
         glyph_map = load_glyph_map(
