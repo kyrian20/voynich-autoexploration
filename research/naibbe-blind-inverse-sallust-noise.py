@@ -160,8 +160,10 @@ def main():
     mod.SPACE_REMOVAL_RATE=0.
     alphabet=set(mod.ALPHABET); train=[]
     for line in TRAIN.read_text(encoding="utf-8",errors="replace").splitlines():
-        x=mod.clean_line(line)
-        if 35<=len(x)<=220 and len(set(x))>8 and set(x)<=alphabet: train.append(x)
+        words=[mod.clean_line(w) for w in line.split()]
+        words=[w for w in words if w and set(w)<=alphabet]
+        x="".join(words)
+        if 35<=len(x)<=220 and len(set(x))>8 and len(words)>=5: train.append(words)
     train=train[:500]
     test=[]
     for line in TEST.read_text(encoding="utf-8").splitlines():
@@ -170,11 +172,11 @@ def main():
         if 35<=len(joined)<=400 and len(set(joined))>8 and all(set(w)<=alphabet for w in words): test.append(words)
     test=test[:10]
     if len(train)<100 or len(test)!=10: raise SystemExit(f"unexpected eligible rows train={len(train)} test={len(test)}")
-    counts=Counter(w for row in train for w in row.split()); total=sum(counts.values())
-    chars=Counter(c for row in train for c in row); char_total=sum(chars.values())
+    counts=Counter(w for row in train for w in row); total=sum(counts.values())
+    chars=Counter(c for row in train for c in "".join(row)); char_total=sum(chars.values())
     tri=Counter(); ctx_counts=Counter()
     for row in train:
-        x="^^"+row+"$"
+        x="^^"+"".join(row)+"$"
         for i in range(2,len(x)): tri[x[i-2:i+1]]+=1; ctx_counts[x[i-2:i]]+=1
     def lm_log(ctx,c): return math.log((tri[ctx[-2:]+c]+.25)/(ctx_counts[ctx[-2:]]+.25*len(mod.ALPHABET)))
     inv=build_inverse(mod); results={}
