@@ -3,9 +3,10 @@ import pathlib
 import sys
 import unittest
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "research"))
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "research"))
 from naibbe_stateful_inverse import (
-    bigram_paths, build_catalog, decode_stream, draw_pair,
+    bigram_paths, build_catalog, decode_stream, draw_pair, load_glyph_map,
 )
 
 CLASSES = ("alpha", "beta1", "beta2", "beta3", "gamma1", "gamma2")
@@ -64,9 +65,19 @@ class StatefulInverseTests(unittest.TestCase):
         self.assertEqual(result.text, "ab")
         self.assertEqual(result.glyph_tokens, (target,))
 
+    def test_pinned_mapping_acceptance_matches_unique_pair_rule(self):
+        glyph_map = load_glyph_map(
+            ROOT / "research/vendor/naibbe-tables-5145f526.csv"
+        )
+        unigrams, accepted, _, unigram_glyphs, catalog = build_catalog(glyph_map)
+        self.assertTrue(unigrams)
+        self.assertTrue(accepted)
+        for glyph in accepted:
+            self.assertNotIn(glyph, unigram_glyphs)
+            self.assertEqual(len(catalog[glyph]), 1)
+
     def test_empty_stream_returns_empty_path(self):
-        glyph_map = {}
-        result = decode_stream("", glyph_map, initial={"A": 1}, retry_cap=0)
+        result = decode_stream("", {}, initial={"A": 1}, retry_cap=0)
         self.assertIsNotNone(result)
         self.assertEqual(result.text, "")
 
