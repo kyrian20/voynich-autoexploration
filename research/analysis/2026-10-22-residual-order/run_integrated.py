@@ -66,12 +66,18 @@ def validate_source_reuse(root,inputs,review):
     if len(names)!=len(set(names)):
         raise ValueError('Duplicate identity-review paths')
     root=root.resolve()
+    data_root=(root/'data').resolve()
+    # The canonical data directory itself must not be a symlink outside the repo.
+    if not data_root.is_relative_to(root):
+        raise ValueError('Canonical data directory resolves outside repository')
     for entry in inputs['raw_sources']:
         name=entry['path']
         if name in names:
             raise ValueError(f'Source requires identity/use adjudication: {name}')
         path=(root/name).resolve()
-        if not path.is_relative_to(root/'data'):
+        # Resolve both sides before checking containment to reject traversal and
+        # symlink escapes, including symlinks located inside the data tree.
+        if not path.is_relative_to(data_root):
             raise ValueError('Source outside canonical data tree')
         if hashlib.sha256(path.read_bytes()).hexdigest()!=entry['sha256']:
             raise ValueError(f'Corpus drift: {name}')
