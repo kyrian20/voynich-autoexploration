@@ -1,0 +1,75 @@
+import math
+import pathlib
+import sys
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "research"))
+from naibbe_stateful_inverse import (
+    bigram_paths, build_catalog, decode_stream, draw_pair,
+)
+
+CLASSES = ("alpha", "beta1", "beta2", "beta3", "gamma1", "gamma2")
+
+
+class StatefulInverseTests(unittest.TestCase):
+    def test_rejected_attempt_consumes_two_cards_before_accepted_pair(self):
+        initial = {"A": 1, "B": 1}
+        paths = bigram_paths(
+            initial, ("B", "A"), [("A", "B")],
+            initial=initial, retry_cap=1, beam_width=8,
+        )
+        retries = {retry_count for _, _, retry_count in paths}
+        self.assertEqual(retries, {0, 1})
+        direct = next(score for _, score, count in paths if count == 0)
+        retried = next(score for _, score, count in paths if count == 1)
+        self.assertAlmostEqual(direct, math.log(0.5))
+        self.assertAlmostEqual(retried, math.log(0.25))
+
+    def test_deck_recycles_between_prefix_and_suffix_draws(self):
+        initial = {"A": 1, "B": 1}
+        state = {"A": 1, "B": 0}
+        post, score = draw_pair(state, "A", "B", initial)
+        self.assertEqual(post, {"A": 1, "B": 0})
+        self.assertAlmostEqual(score, math.log(0.5))
+
+    def test_retry_cap_zero_has_only_direct_success(self):
+        initial = {"A": 1, "B": 1}
+        paths = bigram_paths(
+            initial, ("B", "A"), [("A", "B")],
+            initial=initial, retry_cap=0, beam_width=8,
+        )
+        self.assertEqual([item[2] for item in paths], [0])
+
+    def test_glyph_stream_parser_recovers_two_letter_bigram(self):
+        glyph_map = {}
+        for table_index, table in enumerate(CLASSES):
+            for letter_index, letter in enumerate(("a", "b")):
+                glyph_map[f"unigram_{table}_{letter}"] = f"U{table_index}{letter_index}"
+                glyph_map[f"prefix_{table}_{letter}"] = f"P{table_index}{letter_index}"
+                glyph_map[f"suffix_{table}_{letter}"] = f"S{table_index}{letter_index}"
+
+        _, accepted, _, _, _ = build_catalog(glyph_map)
+        target = next(
+            glyph for glyph, candidate in accepted.items()
+            if candidate.first_table == "alpha"
+            and candidate.second_table == "beta1"
+            and candidate.first_letter == "a"
+            and candidate.second_letter == "b"
+        )
+        initial = {table: 2 for table in CLASSES}
+        result = decode_stream(
+            target, glyph_map, initial=initial, retry_cap=0, beam_width=32
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result.text, "ab")
+        self.assertEqual(result.glyph_tokens, (target,))
+
+    def test_empty_stream_returns_empty_path(self):
+        glyph_map = {}
+        result = decode_stream("", glyph_map, initial={"A": 1}, retry_cap=0)
+        self.assertIsNotNone(result)
+        self.assertEqual(result.text, "")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
