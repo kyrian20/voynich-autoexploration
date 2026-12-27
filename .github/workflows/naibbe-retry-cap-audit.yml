@@ -1,0 +1,29 @@
+name: Naibbe retry-cap audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "research/naibbe_retry_cap_audit.py"
+      - "research/vendor/naibbe-tables-5145f526.csv"
+      - ".github/workflows/naibbe-retry-cap-audit.yml"
+permissions:
+  contents: read
+jobs:
+  exact-retry-cap-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run exact retry-cap dynamic program
+        run: python research/naibbe_retry_cap_audit.py
+      - name: Record reproducibility hashes
+        run: sha256sum research/naibbe_retry_cap_audit.py research/vendor/naibbe-tables-5145f526.csv naibbe-retry-cap-audit.json > naibbe-retry-cap-audit-hashes.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: naibbe-retry-cap-audit
+          path: |
+            naibbe-retry-cap-audit.json
+            naibbe-retry-cap-audit-hashes.txt
