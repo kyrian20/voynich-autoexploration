@@ -1,0 +1,32 @@
+name: Naibbe retry denominator audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "research/naibbe_retry_denominator_audit.py"
+      - "tests/test_naibbe_retry_denominator_audit.py"
+      - ".github/workflows/naibbe-retry-denominator-audit.yml"
+      - "research/vendor/naibbe-tables-5145f526.csv"
+permissions:
+  contents: read
+jobs:
+  exact-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run denominator regression tests
+        run: python -m unittest discover -s tests -p "test_naibbe_retry_denominator_audit.py" -v
+      - name: Calculate exact retry probabilities
+        run: python research/naibbe_retry_denominator_audit.py --output naibbe-retry-denominator-audit.json
+      - name: Verify source and outputs
+        run: sha256sum research/vendor/naibbe-tables-5145f526.csv research/naibbe_retry_denominator_audit.py tests/test_naibbe_retry_denominator_audit.py naibbe-retry-denominator-audit.json > naibbe-retry-denominator-hashes.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: naibbe-retry-denominator-audit
+          path: |
+            naibbe-retry-denominator-audit.json
+            naibbe-retry-denominator-hashes.txt
