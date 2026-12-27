@@ -10,6 +10,7 @@ on:
       - "scripts/exp593_daiin_variants.py"
       - "scripts/exp622_ch_sh_specificity.py"
       - "scripts/exp623_it2a_ch_sh_specificity.py"
+      - "scripts/f04_barrier_continuity_audit.py"
       - "data/transcriptions/eva_it2a.txt"
       - "data/transcriptions/eva_zl3b.txt"
   schedule:
@@ -54,6 +55,9 @@ jobs:
 
       - name: Run EXP-623 IT2a transcription sensitivity replication
         run: python scripts/exp623_it2a_ch_sh_specificity.py
+
+      - name: Run exploratory F04 barrier and continuity audit (no EXP ID)
+        run: python scripts/f04_barrier_continuity_audit.py
 
       - name: Conservar resultados aunque falle la publicación
         uses: actions/upload-artifact@v4
