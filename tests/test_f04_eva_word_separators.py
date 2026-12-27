@@ -8,7 +8,7 @@ class F04EVAWordSeparatorTests(unittest.TestCase):
         body = "fachys.ykal.ar.ataiin.shol.shory.[cth:oto]res.y.kor.sholdy<!@254;>"
         self.assertEqual(
             tokenize_segments(body),
-            [[5, 4, 2, 6, 4, 5], [3, 1, 3, 6]],
+            [[6, 4, 2, 6, 4, 5], [3, 1, 3, 6]],
         )
 
     def test_comma_is_a_hard_uncertain_space_barrier(self):
