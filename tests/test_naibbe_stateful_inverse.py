@@ -139,13 +139,12 @@ class StatefulInverseTests(unittest.TestCase):
         )
         self.assertEqual([result.text for result in line_results], ["a", "a"])
         # A single continuous stream depletes alpha on line one. The second
-        # alpha draw is impossible while beta1 remains, so the low-level
-        # decoder currently signals that impossible draw with ValueError.
-        with self.assertRaisesRegex(ValueError, "deck class unavailable: alpha"):
-            decode_stream(
-                "uaua", glyph_map, initial=initial,
-                retry_cap=0, beam_width=8,
-            )
+        # alpha draw is impossible while beta1 remains, so that branch must
+        # be pruned and the complete stream must have no valid decoding.
+        self.assertIsNone(decode_stream(
+            "uaua", glyph_map, initial=initial,
+            retry_cap=0, beam_width=8,
+        ))
 
     def test_unavailable_unigram_candidate_does_not_abort_valid_alternative(self):
         glyph_map = {
