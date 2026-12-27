@@ -24,7 +24,7 @@ class RetryDenominatorAuditTests(unittest.TestCase):
         result = MODULE.calculate(mapping, letters)
         self.assertAlmostEqual(
             result["mean_probability_if_wrong_26x26_denominator"] * 100,
-            0.005193..., places=5
+            0.0051923066033, places=10
         )
 
 if __name__ == "__main__":
