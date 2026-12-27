@@ -9,7 +9,14 @@ import json
 import math
 import random
 import re
+import sys
 from collections import defaultdict
+from pathlib import Path
+
+# When executed as a script, Python starts with scripts/ on sys.path.
+# Add the repository root explicitly so the namespace-package import is stable in CI.
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 from scripts.ivtff_lossless import lex
 
