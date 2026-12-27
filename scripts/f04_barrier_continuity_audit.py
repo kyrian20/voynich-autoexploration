@@ -49,12 +49,12 @@ def main():
         for a,b in zip(rows[:-1],rows[1:]):
             if b["line"] == a["line"]+1:
                 # only connect true end/start; never bridge missing loci or folios
-                vertical.append((a["flat"][-1],b["flat"][0]))
+                vertical.append((a["segments"][-1][-1],b["segments"][0][0]))
     observed={"within_line":pearson(within),"vertical_consecutive_loci":pearson(vertical)}
     rng=random.Random(SEED)
     null_within=[]; null_vertical=[]
     # Within-line null: independently permute each line's observed token lengths.
-    source_lines=[r["flat"] for rows in pages.values() for r in rows if len(r["flat"])>=2]
+    source_segments=[seg for rows in pages.values() for r in rows for seg in r["segments"] if len(seg)>=2]
     for _ in range(N_PERM):
         wp=[]
         for seq in source_lines:
@@ -65,9 +65,9 @@ def main():
         for rows in pages.values():
             rows=sorted(rows,key=lambda r:r["line"])
             pairs=[(a,b) for a,b in zip(rows[:-1],rows[1:]) if b["line"]==a["line"]+1]
-            starts=[b["flat"][0] for a,b in pairs]
+            starts=[b["segments"][0][0] for a,b in pairs]
             rng.shuffle(starts)
-            vp.extend((a["flat"][-1],s) for (a,b),s in zip(pairs,starts))
+            vp.extend((a["segments"][-1][-1],s) for (a,b),s in zip(pairs,starts))
         null_vertical.append(pearson(vp))
     def summarize(obs, vals):
         vals=[x for x in vals if x is not None]
