@@ -172,17 +172,27 @@ def bigram_paths(state: dict[str, int], accepted_pair: tuple[str, str],
     for retry_count in range(retry_cap + 1):
         next_frontier = []
         for current, score, _ in frontier:
-            final_state, final_score = draw_pair(
-                current, accepted_pair[0], accepted_pair[1], initial
-            )
-            completed.append((final_state, score + final_score, retry_count))
+            try:
+                final_state, final_score = draw_pair(
+                    current, accepted_pair[0], accepted_pair[1], initial
+                )
+            except ValueError as exc:
+                if not str(exc).startswith("deck class unavailable:"):
+                    raise
+            else:
+                completed.append((final_state, score + final_score, retry_count))
 
             if retry_count == retry_cap:
                 continue
             for rejected_pair in rejected_pairs:
-                rejected_state, rejected_score = draw_pair(
-                    current, rejected_pair[0], rejected_pair[1], initial
-                )
+                try:
+                    rejected_state, rejected_score = draw_pair(
+                        current, rejected_pair[0], rejected_pair[1], initial
+                    )
+                except ValueError as exc:
+                    if not str(exc).startswith("deck class unavailable:"):
+                        raise
+                    continue
                 next_frontier.append((
                     rejected_state, score + rejected_score, retry_count + 1
                 ))
@@ -233,7 +243,12 @@ def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
             for path in current_paths:
                 state = dict(zip(keys, path.state))
                 for candidate in unigrams.get(glyph, ()):
-                    post, deck_score = draw(state, candidate.table, initial)
+                    try:
+                        post, deck_score = draw(state, candidate.table, initial)
+                    except ValueError as exc:
+                        if not str(exc).startswith("deck class unavailable:"):
+                            raise
+                        continue
                     lp = path.score + deck_score + language_logprob(
                         path.last, candidate.letter
                     )
