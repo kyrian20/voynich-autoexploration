@@ -55,6 +55,7 @@ def main():
     null_within=[]; null_vertical=[]
     # Within-line null: independently permute each line's observed token lengths.
     source_segments=[seg for rows in pages.values() for r in rows for seg in r["segments"] if len(seg)>=2]
+    source_lines = source_segments  # Preserve hard barriers in the within-line null.
     for _ in range(N_PERM):
         wp=[]
         for seq in source_lines:
