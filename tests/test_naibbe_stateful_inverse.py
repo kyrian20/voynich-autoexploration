@@ -147,6 +147,19 @@ class StatefulInverseTests(unittest.TestCase):
                 retry_cap=0, beam_width=8,
             )
 
+    def test_unavailable_unigram_candidate_does_not_abort_valid_alternative(self):
+        glyph_map = {
+            "unigram_alpha_a": "u",
+            "unigram_beta1_b": "u",
+        }
+        initial = {table: 0 for table in CLASSES}
+        initial["beta1"] = 1
+        result = decode_stream(
+            "u", glyph_map, initial=initial, retry_cap=0, beam_width=8
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result.text, "b")
+
     def test_empty_stream_returns_empty_path(self):
         result = decode_stream("", {}, initial={"A": 1}, retry_cap=0)
         self.assertIsNotNone(result)
