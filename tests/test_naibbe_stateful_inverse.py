@@ -93,7 +93,7 @@ class StatefulInverseTests(unittest.TestCase):
         ]
         self.assertTrue(retried_twice)
         state, score = retried_twice[0]
-        self.assertEqual(state, initial)
+        self.assertEqual(state, {"A": 0, "B": 0})
         self.assertAlmostEqual(score, math.log(0.125))
 
     def test_empty_stream_returns_empty_path(self):
