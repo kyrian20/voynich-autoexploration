@@ -124,6 +124,26 @@ class StatefulInverseTests(unittest.TestCase):
         self.assertEqual(results[0].state, results[1].state)
         self.assertEqual(results[0].score, results[1].score)
 
+
+    def test_line_decoder_resets_deck_where_continuous_stream_cannot(self):
+        glyph_map = {
+            "unigram_A_a": "ua",
+            "unigram_B_b": "ub",
+        }
+        initial = {"A": 1, "B": 1}
+        line_results = decode_lines(
+            ["ua", "ua"], glyph_map, initial=initial,
+            retry_cap=0, beam_width=8,
+        )
+        self.assertEqual([result.text for result in line_results], ["a", "a"])
+        # A single continuous stream depletes A on line one and cannot draw A
+        # again while B still remains; this distinguishes reset from carry-over.
+        continuous = decode_stream(
+            "uaua", glyph_map, initial=initial,
+            retry_cap=0, beam_width=8,
+        )
+        self.assertIsNone(continuous)
+
     def test_empty_stream_returns_empty_path(self):
         result = decode_stream("", {}, initial={"A": 1}, retry_cap=0)
         self.assertIsNotNone(result)
