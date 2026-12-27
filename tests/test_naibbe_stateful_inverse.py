@@ -81,6 +81,21 @@ class StatefulInverseTests(unittest.TestCase):
             self.assertNotIn(glyph, unigram_glyphs)
             self.assertEqual(len(catalog[glyph]), 1)
 
+
+    def test_two_rejected_attempts_recycle_deck_before_success(self):
+        initial = {"A": 1, "B": 1}
+        paths = bigram_paths(
+            initial, ("B", "A"), [("A", "B")],
+            initial=initial, retry_cap=2, beam_width=8,
+        )
+        retried_twice = [
+            (state, score) for state, score, retries in paths if retries == 2
+        ]
+        self.assertTrue(retried_twice)
+        state, score = retried_twice[0]
+        self.assertEqual(state, initial)
+        self.assertAlmostEqual(score, math.log(0.125))
+
     def test_empty_stream_returns_empty_path(self):
         result = decode_stream("", {}, initial={"A": 1}, retry_cap=0)
         self.assertIsNotNone(result)
