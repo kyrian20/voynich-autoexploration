@@ -197,7 +197,11 @@ def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
                   language_logprob: Callable[[str, str], float] | None = None,
                   initial: dict[str, int] = DEFAULT_DECK,
                   retry_cap: int = 4, beam_width: int = 128):
-    """Viterbi-decode a concatenated glyph stream (ciphertext spaces removed).
+    """Viterbi-decode one continuous glyph stream (ciphertext spaces removed).
+
+    This is the low-level continuous-state decoder. For the pinned upstream
+    file format, call decode_lines() so each source line starts with a fresh
+    deck. Use decode_continuous_stream() when continuous depletion is intended.
 
     Returns the best Path or None. Glyph-token boundaries are inferred jointly
     with letters and finite-deck depletion. Original plaintext word spaces are
