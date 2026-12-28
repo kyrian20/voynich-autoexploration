@@ -80,6 +80,21 @@ class TrigramContextTests(unittest.TestCase):
         )
         self.assertEqual(paths, [])
 
+
+    def test_rejected_pairs_generator_is_not_consumed_during_validation(self):
+        initial = {
+            "alpha": 2, "beta1": 2, "beta2": 2,
+            "beta3": 2, "gamma1": 2, "gamma2": 2,
+        }
+        state = dict(initial)
+        state["gamma2"] = 0
+        rejected = ((pair for pair in [("alpha", "gamma2")]))
+        paths = bigram_paths(
+            state, ("alpha", "beta1"), rejected,
+            initial=initial, retry_cap=1, beam_width=8,
+        )
+        self.assertEqual({retry_count for _, _, retry_count in paths}, {0})
+
     def test_unavailable_unigram_candidate_is_skipped(self):
         glyph_map = {
             "unigram_alpha_a": "x",
