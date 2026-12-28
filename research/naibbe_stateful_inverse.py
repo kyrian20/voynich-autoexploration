@@ -172,17 +172,30 @@ def bigram_paths(state: dict[str, int], accepted_pair: tuple[str, str],
     for retry_count in range(retry_cap + 1):
         next_frontier = []
         for current, score, _ in frontier:
-            final_state, final_score = draw_pair(
-                current, accepted_pair[0], accepted_pair[1], initial
-            )
-            completed.append((final_state, score + final_score, retry_count))
+            # A requested class can be exhausted while other classes remain.
+            # Such a two-card attempt has probability zero; skip it rather than
+            # aborting the entire inverse search.
+            try:
+                final_state, final_score = draw_pair(
+                    current, accepted_pair[0], accepted_pair[1], initial
+                )
+            except ValueError as error:
+                if not str(error).startswith("deck class unavailable:"):
+                    raise
+            else:
+                completed.append((final_state, score + final_score, retry_count))
 
             if retry_count == retry_cap:
                 continue
             for rejected_pair in rejected_pairs:
-                rejected_state, rejected_score = draw_pair(
-                    current, rejected_pair[0], rejected_pair[1], initial
-                )
+                try:
+                    rejected_state, rejected_score = draw_pair(
+                        current, rejected_pair[0], rejected_pair[1], initial
+                    )
+                except ValueError as error:
+                    if not str(error).startswith("deck class unavailable:"):
+                        raise
+                    continue
                 next_frontier.append((
                     rejected_state, score + rejected_score, retry_count + 1
                 ))
