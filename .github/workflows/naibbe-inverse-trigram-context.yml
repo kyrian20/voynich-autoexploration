@@ -4,6 +4,7 @@ on:
   push:
     branches: [fix/naibbe-trigram-context-2026-12-28]
     paths:
+      - '.github/workflows/naibbe-inverse-trigram-context.yml'
       - 'research/naibbe_stateful_inverse.py'
       - 'research/tests/test_naibbe_trigram_context.py'
 permissions:
