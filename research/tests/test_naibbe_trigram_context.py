@@ -1,6 +1,6 @@
 import unittest
 
-from research.naibbe_stateful_inverse import Path, _dedupe_paths, decode_stream
+from research.naibbe_stateful_inverse import Path, _dedupe_paths, bigram_paths, decode_stream
 
 
 class TrigramContextTests(unittest.TestCase):
@@ -53,6 +53,32 @@ class TrigramContextTests(unittest.TestCase):
         kept = _dedupe_paths(paths, ("a", "b", "c"))
         self.assertEqual({p.context for p in kept}, {"ab", "xb"})
         self.assertEqual(len(kept), 2)
+
+    def test_unavailable_rejected_class_pair_is_skipped(self):
+        initial = {
+            "alpha": 2, "beta1": 2, "beta2": 2,
+            "beta3": 2, "gamma1": 2, "gamma2": 2,
+        }
+        state = dict(initial)
+        state["gamma2"] = 0
+        paths = bigram_paths(
+            state, ("alpha", "beta1"), [("alpha", "gamma2")],
+            initial=initial, retry_cap=1, beam_width=8,
+        )
+        self.assertEqual({retry_count for _, _, retry_count in paths}, {0})
+
+    def test_unavailable_accepted_class_pair_returns_no_path(self):
+        initial = {
+            "alpha": 2, "beta1": 2, "beta2": 2,
+            "beta3": 2, "gamma1": 2, "gamma2": 2,
+        }
+        state = dict(initial)
+        state["gamma2"] = 0
+        paths = bigram_paths(
+            state, ("alpha", "gamma2"), [],
+            initial=initial, retry_cap=1, beam_width=8,
+        )
+        self.assertEqual(paths, [])
 
 
 if __name__ == "__main__":
