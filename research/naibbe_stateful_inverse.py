@@ -49,7 +49,7 @@ class Path:
     score: float
     state: tuple[int, ...]
     text: str
-    last: str
+    context: str
     glyph_tokens: tuple[str, ...] = ()
 
 
@@ -231,11 +231,12 @@ def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
                 for candidate in unigrams.get(glyph, ()):
                     post, deck_score = draw(state, candidate.table, initial)
                     lp = path.score + deck_score + language_logprob(
-                        path.last, candidate.letter
+                        path.context, candidate.letter
                     )
                     expanded.append(Path(
                         lp, tuple(post[key] for key in keys),
-                        path.text + candidate.letter, candidate.letter,
+                        path.text + candidate.letter,
+                        (path.context + candidate.letter)[-2:],
                         path.glyph_tokens + (glyph,)
                     ))
 
@@ -246,14 +247,15 @@ def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
                     for post, deck_score, _retry_count in bigram_paths(
                         state, pair, bad, initial, retry_cap, beam_width
                     ):
-                        first_lp = language_logprob(path.last, candidate.first_letter)
-                        second_lp = language_logprob(candidate.first_letter,
-                                                     candidate.second_letter)
+                        first_context = path.context
+                        first_lp = language_logprob(first_context, candidate.first_letter)
+                        second_context = (first_context + candidate.first_letter)[-2:]
+                        second_lp = language_logprob(second_context, candidate.second_letter)
                         expanded.append(Path(
                             path.score + deck_score + first_lp + second_lp,
                             tuple(post[key] for key in keys),
                             path.text + candidate.first_letter + candidate.second_letter,
-                            candidate.second_letter,
+                            (path.context + candidate.first_letter + candidate.second_letter)[-2:],
                             path.glyph_tokens + (glyph,)
                         ))
             paths_by_offset[end] = sorted(
@@ -268,7 +270,8 @@ def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
 def _dedupe_paths(paths, keys):
     best = {}
     for path in paths:
-        identity = (path.state, path.last)
+        # Preserve n-gram history: equal deck states with different contexts are not equivalent.
+        identity = (path.state, path.context)
         previous = best.get(identity)
         if previous is None or path.score > previous.score:
             best[identity] = path
