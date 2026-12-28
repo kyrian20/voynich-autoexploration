@@ -196,11 +196,15 @@ def bigram_paths(state: dict[str, int], accepted_pair: tuple[str, str],
 def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
                   language_logprob: Callable[[str, str], float] | None = None,
                   initial: dict[str, int] = DEFAULT_DECK,
-                  retry_cap: int = 4, beam_width: int = 128):
+                  retry_cap: int = 4, beam_width: int = 128,
+                  initial_context: str = ""):
     """Viterbi-decode a concatenated glyph stream (ciphertext spaces removed).
 
-    Returns the best Path or None. Glyph-token boundaries are inferred jointly
-    with letters and finite-deck depletion. Original plaintext word spaces are
+    language_logprob(context, next_letter) receives up to the previous two
+    plaintext characters. Supply initial_context="^^" when the language model
+    uses two start-of-sequence markers. Returns the best Path or None.
+    Glyph-token boundaries are inferred jointly with letters and finite-deck
+    depletion. Original plaintext word spaces are
     not recoverable from this channel: the pinned encoder removes them before
     respacing into one- and two-letter chunks.
     """
@@ -214,7 +218,7 @@ def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
     keys = tuple(initial)
     start_state = tuple(initial[key] for key in keys)
     paths_by_offset: dict[int, list[Path]] = {
-        0: [Path(0.0, start_state, "", "")]
+        0: [Path(0.0, start_state, "", initial_context[-2:])]
     }
 
     for offset in range(len(glyph_stream)):
