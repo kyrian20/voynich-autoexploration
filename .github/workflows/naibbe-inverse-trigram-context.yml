@@ -1,0 +1,35 @@
+name: Naibbe inverse trigram-context regression
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/naibbe-trigram-context-2026-12-28]
+    paths:
+      - 'research/naibbe_stateful_inverse.py'
+      - 'research/tests/test_naibbe_trigram_context.py'
+permissions:
+  contents: read
+concurrency:
+  group: naibbe-inverse-trigram-context
+  cancel-in-progress: false
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.8'
+      - name: Syntax check and regression tests
+        run: |
+          set -eu
+          python -m py_compile research/naibbe_stateful_inverse.py
+          python -m unittest discover -s research/tests -p 'test_naibbe_trigram_context.py' -v
+      - name: Hash implementation and tests
+        run: |
+          sha256sum research/naibbe_stateful_inverse.py research/tests/test_naibbe_trigram_context.py > hashes.txt
+          cat hashes.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: naibbe-inverse-trigram-context-regression
+          path: hashes.txt
+          retention-days: 90
