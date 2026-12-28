@@ -246,7 +246,12 @@ def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
             for path in current_paths:
                 state = dict(zip(keys, path.state))
                 for candidate in unigrams.get(glyph, ()):
-                    post, deck_score = draw(state, candidate.table, initial)
+                    try:
+                        post, deck_score = draw(state, candidate.table, initial)
+                    except ValueError as error:
+                        if not str(error).startswith("deck class unavailable:"):
+                            raise
+                        continue
                     lp = path.score + deck_score + language_logprob(
                         path.context, candidate.letter
                     )
