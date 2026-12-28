@@ -30,6 +30,20 @@ class TrigramContextTests(unittest.TestCase):
         self.assertIsNotNone(decoded)
         self.assertEqual(seen[:3], [("", "a"), ("a", "b"), ("ab", "c")])
 
+    def test_decoder_accepts_explicit_two_marker_start_context(self):
+        glyph_map = {"unigram_alpha_a": "x"}
+        seen = []
+
+        def scorer(previous, next_letter):
+            seen.append((previous, next_letter))
+            return 0.0
+
+        decoded = decode_stream(
+            "x", glyph_map, scorer, beam_width=8, initial_context="^^"
+        )
+        self.assertIsNotNone(decoded)
+        self.assertEqual(seen[0], ("^^", "a"))
+
     def test_dedupe_does_not_merge_different_contexts(self):
         state = (3, 2, 1)
         paths = [
