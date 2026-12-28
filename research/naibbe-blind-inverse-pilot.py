@@ -3,6 +3,7 @@
 import hashlib, importlib.util, json, math, pathlib, random
 from collections import Counter, defaultdict
 from naibbe_uniform_paths import sample_uniform_path
+from naibbe_decode_line import decode_line
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 SRC=ROOT/"research/vendor/naibbe-v2-5145f526.py"
 TABLE=ROOT/"research/vendor/naibbe-tables-5145f526.csv"
@@ -55,7 +56,7 @@ def decode_span(s,mode,rng=None):
                     if old is None or sc>old[0] or (sc==old[0] and cand[1]<old[1]): dp[j][newctx]=cand
     vals=list(dp[n].values())
     return max(vals,key=lambda x:(x[0],x[1]))[1] if vals else None
-def decode(cipher,mode,rng=None): return "".join(decode_span(x,mode,rng) or "" for x in cipher.split())
+def decode(cipher,mode,rng=None): return decode_line(cipher,decode_span,mode,rng)
 def edit(a,b):
     prev=list(range(len(b)+1))
     for i,x in enumerate(a,1):
