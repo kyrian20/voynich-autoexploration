@@ -1,0 +1,47 @@
+name: Naibbe stateful blind pilot Caesar to Virgil
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/naibbe-trigram-context-2026-12-28]
+    paths:
+      - 'research/naibbe-stateful-blind-pilot.py'
+      - '.github/workflows/naibbe-stateful-blind-pilot.yml'
+      - 'research/naibbe_stateful_inverse.py'
+      - 'research/vendor/naibbe-v2-5145f526.py'
+      - 'research/vendor/naibbe-tables-5145f526.csv'
+      - 'data/reference_corpora/latin/caesar_de_bello_gallico_latin.txt'
+      - 'data/reference_corpora/latin/virgil_aeneid_latin.txt'
+permissions:
+  contents: read
+concurrency:
+  group: naibbe-stateful-blind-pilot
+  cancel-in-progress: false
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas==2.2.3
+      - name: Prepare pinned upstream table path
+        run: |
+          mkdir -p references output
+          cp research/vendor/naibbe-tables-5145f526.csv references/naibbe_tables.csv
+      - name: Run deterministic blind stateful pilot twice
+        run: |
+          set -eu
+          python research/naibbe-stateful-blind-pilot.py > output/result.json
+          python research/naibbe-stateful-blind-pilot.py > output/rerun.json
+          cmp output/result.json output/rerun.json
+          sha256sum research/naibbe-stateful-blind-pilot.py research/naibbe_stateful_inverse.py research/vendor/naibbe-v2-5145f526.py research/vendor/naibbe-tables-5145f526.csv data/reference_corpora/latin/caesar_de_bello_gallico_latin.txt data/reference_corpora/latin/virgil_aeneid_latin.txt output/result.json > output/hashes.txt
+          cat output/result.json
+          cat output/hashes.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: naibbe-stateful-blind-pilot-${{ github.run_id }}
+          path: output/
+          retention-days: 90
