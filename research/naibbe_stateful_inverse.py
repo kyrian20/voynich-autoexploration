@@ -159,13 +159,13 @@ def bigram_paths(state: dict[str, int], accepted_pair: tuple[str, str],
     if retry_cap < 0 or beam_width < 1:
         raise ValueError("retry_cap must be >= 0 and beam_width must be positive")
     _validate_state(state, initial)
-    if any(first not in initial or second not in initial
-           for first, second in rejected_pairs):
-        rejected_pairs = tuple(
-            (first, second) for first, second in rejected_pairs
-            if first in initial and second in initial
-        )
+    # Materialize once: callers may pass a one-shot generator. Validate and
+    # filter the same stable sequence rather than consuming it in any().
     rejected_pairs = tuple(rejected_pairs)
+    rejected_pairs = tuple(
+        (first, second) for first, second in rejected_pairs
+        if first in initial and second in initial
+    )
     frontier = [(dict(state), 0.0, 0)]
     completed = []
 
