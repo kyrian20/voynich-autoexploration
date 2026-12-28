@@ -117,7 +117,12 @@ def main():
     per_seed = []
 
     for seed in SEEDS:
-        local = {mode: dict(aggregate[mode]) for mode in modes}
+        # Per-seed metrics must start from zero; copying aggregate here made
+        # later rows cumulative and therefore falsely look like seed-level data.
+        local = {
+            mode: {key: 0 for key in aggregate[mode]}
+            for mode in modes
+        }
         for line_index, plaintext in enumerate(testing):
             random.seed(seed * 1000 + line_index)
             emitted_tokens = upstream.encrypt_naibbe(
