@@ -1,6 +1,6 @@
 import unittest
 
-from research.naibbe_stateful_inverse import Path, _dedupe_paths
+from research.naibbe_stateful_inverse import Path, _dedupe_paths, decode_stream
 
 
 class TrigramContextTests(unittest.TestCase):
@@ -13,6 +13,22 @@ class TrigramContextTests(unittest.TestCase):
         kept = _dedupe_paths(paths, ("a", "b", "c"))
         self.assertEqual({p.context for p in kept}, {"bc"})
         self.assertEqual(len(kept), 1)
+
+    def test_decoder_passes_two_character_history_to_language_scorer(self):
+        glyph_map = {
+            "unigram_alpha_a": "x",
+            "unigram_alpha_b": "y",
+            "unigram_alpha_c": "z",
+        }
+        seen = []
+
+        def scorer(previous, next_letter):
+            seen.append((previous, next_letter))
+            return 0.0
+
+        decoded = decode_stream("xyz", glyph_map, scorer, beam_width=32)
+        self.assertIsNotNone(decoded)
+        self.assertEqual(seen[:3], [("", "a"), ("a", "b"), ("ab", "c")])
 
     def test_dedupe_does_not_merge_different_contexts(self):
         state = (3, 2, 1)
