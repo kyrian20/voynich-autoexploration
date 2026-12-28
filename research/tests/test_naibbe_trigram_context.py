@@ -80,6 +80,19 @@ class TrigramContextTests(unittest.TestCase):
         )
         self.assertEqual(paths, [])
 
+    def test_unavailable_unigram_candidate_is_skipped(self):
+        glyph_map = {
+            "unigram_alpha_a": "x",
+            "unigram_beta2_b": "x",
+        }
+        initial = {
+            "alpha": 1, "beta1": 1, "beta2": 0,
+            "beta3": 1, "gamma1": 1, "gamma2": 1,
+        }
+        decoded = decode_stream("x", glyph_map, initial=initial, retry_cap=0)
+        self.assertIsNotNone(decoded)
+        self.assertEqual(decoded.text, "a")
+
 
 if __name__ == "__main__":
     unittest.main()
