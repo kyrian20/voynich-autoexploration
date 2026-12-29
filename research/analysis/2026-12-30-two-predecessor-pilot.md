@@ -26,10 +26,10 @@ Este piloto **no encuentra evidencia de que la identidad conjunta de dos tokens 
 No implica que el Voynich carezca de sintaxis, memoria larga, semántica o estructura lingüística. ZL3b e IT2a son transcripciones del mismo manuscrito, no réplicas independientes; los folios de test ya habían participado en análisis previos; los corpus naturales son pequeños/heterogéneos y las particiones son exploratorias. El modelo solo prueba contexto de dos tokens previos, no un modelo generativo completo ni una descodificación.
 
 ## Reproducibilidad y estado
-- Script: `two_predecessor_pilot.py`
-- SHA-256 del script ejecutado localmente: `5d9f6b0c7449342561fa02b79910aeb2dfd1dfcbdea87114d3c9836253fdf3b2`
+- Script: `research/analysis/2026-12-30-two-predecessor-pilot.py`
+- Blob SHA del script versionado: `175c7bf27280de961ad0f332f869df474b9cf6ba`. El piloto numérico se ejecutó localmente con una implementación equivalente; el runner versionado añade semilla fija para bootstrap y acepta `--inputs` para consumir el artefacto congelado.
 - ZIP de artefacto integrado del run #2002: SHA-256 `cc37b692a206433e342880b957124bed06664ca0d7a38222d1c3c7c2979507a6`.
-- Esta ejecución del piloto fue local sobre el artefacto descargado; aún no está integrada en GitHub Actions ni validada por CI. No se asigna ID EXP nuevo por los conflictos de numeración abiertos.
+- Esta ejecución del piloto fue local sobre el artefacto descargado; el runner se ha añadido al repositorio, pero aún no está integrado en GitHub Actions ni validado por CI. Para reproducirlo, descargar el artefacto `residual-order-integrated` del run #2002 y pasar la ruta de `inputs.json` mediante `--inputs`. No se asigna ID EXP nuevo por los conflictos de numeración abiertos.
 
 ## Siguiente prueba decisiva
 Antes de ampliar el contexto o cambiar arquitectura, preparar un test realmente nuevo y congelado: separar folios físicos nunca usados en desarrollo/selección; incluir varias obras independientes de cada lengua de control; comparar modelo de dos antecedentes, modelo de caracteres, modelo de copia-transformación y controles de orden; fijar todas las decisiones en un protocolo previo y ejecutar una sola vez. Si el patrón Voynich vuelve a mostrar ganancia nula mientras los controles lingüísticos responden, quedará acotada la hipótesis de contexto léxico local, no la hipótesis de lenguaje en general.
