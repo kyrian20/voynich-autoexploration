@@ -146,3 +146,5 @@ function experiment(csv,trainingXml,testXml) {
 }
 if(typeof module!=='undefined')module.exports=experiment;
 if(typeof require!=='undefined'&&require.main===module){const fs=require('node:fs');console.log(JSON.stringify(experiment(...process.argv.slice(2).map(p=>fs.readFileSync(p,'utf8'))),null,2));}
+
+// 2026-12-29 reproducibility dispatch: execute the pre-registered Tacitus holdout after parser correction.
