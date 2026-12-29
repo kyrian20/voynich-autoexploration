@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Exploratory two-predecessor residual pilot; consumes frozen inputs.json."""
-import json, hashlib, math, collections, random
+import json, hashlib, math, collections, random, argparse
 from pathlib import Path
 ALPHA=.1; TAU=20.; GRID=(0,.01,.025,.05,.1,.25,.5,1)
 SEED=20261230
@@ -62,8 +62,9 @@ class Model:
                     v=-math.log2(p); losses[j]+=v; groups[row["group"]][j]+=v
                 groups[row["group"]][4]+=1; n+=1
         gains=[]
+        rng=random.Random(SEED)
         for _ in range(2000):
-            sampled=[random.choice(list(groups.values())) for _ in groups]
+            sampled=[rng.choice(list(groups.values())) for _ in groups]
             gains.append(sum(g[2]-g[3] for g in sampled)/sum(g[4] for g in sampled))
         gains.sort()
         return {"transitions":n,"test_groups":len(groups),
@@ -72,7 +73,10 @@ class Model:
                 "paired_group_bootstrap_95":[gains[49],gains[1949]]}
 
 def main():
-    data=json.loads((Path(__file__).parent/"inputs.json").read_text())
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--inputs",default=str(Path(__file__).with_name("inputs.json")))
+    args=parser.parse_args()
+    data=json.loads(Path(args.inputs).read_text())
     out={"status":"EXPLORATORY_NOT_CONFIRMATORY","seed":SEED,"grid":GRID,"tau":TAU,"alpha":ALPHA,"results":[]}
     for src in data["sources"]:
         if src["label"] not in ("ZL3b_split","IT2a_split","Latin_Caesar_218","Italian_Dante_1012"): continue
