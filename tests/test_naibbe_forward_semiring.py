@@ -414,5 +414,91 @@ class ForwardSemiringTests(unittest.TestCase):
             self.assertGreaterEqual(physical_rejected, 0)
 
 
+    def test_two_symbol_exact_forward_matches_full_retry_tree(self):
+        # Two consecutive plaintext bigrams with different rejection rules.
+        # The independent oracle enumerates complete attempt histories;
+        # forward propagation merges only identical (deck, symbol, retry)
+        # states and sums their masses.
+        initial = (2, 2)
+        accepted_pairs = ((0, 1), (1, 0))
+        rejected_by_symbol = (
+            {(0, 0), (1, 1)},
+            {(0, 1)},
+        )
+        retry_cap = 1
+
+        def draw_pairs(state):
+            current = initial if sum(state) == 0 else state
+            n = sum(current)
+            out = []
+            for first, count_first in enumerate(current):
+                if not count_first:
+                    continue
+                after_first = list(current)
+                after_first[first] -= 1
+                remaining = sum(after_first)
+                for second, count_second in enumerate(after_first):
+                    if not count_second:
+                        continue
+                    post = after_first.copy()
+                    post[second] -= 1
+                    out.append((tuple(post), (first, second),
+                                count_first / n * count_second / remaining))
+            return out
+
+        def oracle_symbol(state, symbol, probability, result):
+            accepted_pair = accepted_pairs[symbol]
+            rejected = rejected_by_symbol[symbol]
+
+            def attempts(current, rejects_left, mass):
+                for post, pair, p in draw_pairs(current):
+                    path_mass = mass * p
+                    if pair == accepted_pair:
+                        if symbol == len(accepted_pairs) - 1:
+                            result[post] = result.get(post, 0.0) + path_mass
+                        else:
+                            oracle_symbol(post, symbol + 1, path_mass, result)
+                    elif pair in rejected and rejects_left:
+                        attempts(post, rejects_left - 1, path_mass)
+            attempts(state, retry_cap, probability)
+
+        expected = {}
+        oracle_symbol(initial, 0, 1.0, expected)
+
+        # Exact forward pass. Retry depth is retained until an accepted
+        # pair advances to the next symbol; identical destination states merge.
+        frontier = {initial: 0.0}
+        for symbol, accepted_pair in enumerate(accepted_pairs):
+            rejected = rejected_by_symbol[symbol]
+            next_frontier = {}
+            retry_frontier = frontier
+            for retry_index in range(retry_cap + 1):
+                following_retries = []
+                for state, log_mass in retry_frontier.items():
+                    for post, pair, probability in draw_pairs(state):
+                        contribution = log_mass + math.log(probability)
+                        if pair == accepted_pair:
+                            next_frontier.setdefault(post, []).append(contribution)
+                        elif pair in rejected and retry_index < retry_cap:
+                            following_retries.append((post, contribution))
+                merged_retry = {}
+                for post, contribution in following_retries:
+                    merged_retry.setdefault(post, []).append(contribution)
+                retry_frontier = {
+                    post: logsumexp(weights)
+                    for post, weights in merged_retry.items()
+                }
+            frontier = {
+                post: logsumexp(weights)
+                for post, weights in next_frontier.items()
+            }
+
+        actual = {state: math.exp(weight) for state, weight in frontier.items()}
+        self.assertEqual(set(actual), set(expected))
+        for state, probability in expected.items():
+            self.assertAlmostEqual(actual[state], probability, places=13)
+        self.assertAlmostEqual(sum(actual.values()), sum(expected.values()), places=13)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
