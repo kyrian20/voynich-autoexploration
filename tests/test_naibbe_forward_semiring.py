@@ -220,5 +220,96 @@ class ForwardSemiringTests(unittest.TestCase):
         self.assertAlmostEqual(sum(actual.values()), sum(oracle.values()), places=13)
 
 
+    def test_class_count_state_matches_labeled_physical_card_oracle(self):
+        # Four physically distinct cards, but future rules depend only on
+        # their class. AA and BB are rejected; mixed pairs are accepted.
+        # Compare a labeled-card exhaustive oracle with class-count forward.
+        physical_initial = ("A0", "A1", "B0", "B1")
+        max_rejections = 2
+
+        def cls(card):
+            return card[0]
+
+        def physical_pair_draws(remaining):
+            deck = physical_initial if not remaining else remaining
+            n = len(deck)
+            outcomes = []
+            for i, first in enumerate(deck):
+                after_first = deck[:i] + deck[i + 1:]
+                for j, second in enumerate(after_first):
+                    after_second = after_first[:j] + after_first[j + 1:]
+                    outcomes.append((
+                        after_second, (cls(first), cls(second)),
+                        1.0 / n / (n - 1),
+                    ))
+            return outcomes
+
+        def labeled_oracle(remaining, rejections_left, mass=1.0):
+            result = {}
+            for post, pair, probability in physical_pair_draws(remaining):
+                path_mass = mass * probability
+                if pair[0] == pair[1]:
+                    if rejections_left:
+                        tail = labeled_oracle(post, rejections_left - 1, path_mass)
+                        for terminal, value in tail.items():
+                            key = tuple(sorted(terminal))
+                            result[key] = result.get(key, 0.0) + value
+                else:
+                    key = tuple(sorted(post))
+                    result[key] = result.get(key, 0.0) + path_mass
+            return result
+
+        # Class-count forward implementation, with an independent transition
+        # construction and log-space aggregation.
+        def count_pair_draws(state):
+            current = (2, 2) if sum(state) == 0 else state
+            n = sum(current)
+            out = []
+            for first, count_first in enumerate(current):
+                if not count_first:
+                    continue
+                after_first = list(current)
+                after_first[first] -= 1
+                remaining = sum(after_first)
+                for second, count_second in enumerate(after_first):
+                    if not count_second:
+                        continue
+                    post = after_first.copy()
+                    post[second] -= 1
+                    out.append((
+                        tuple(post), (first, second),
+                        count_first / n * count_second / remaining,
+                    ))
+            return out
+
+        frontier = {(2, 2): 0.0}
+        accepted = {}
+        for rejection_count in range(max_rejections + 1):
+            edges = []
+            for state, log_mass in frontier.items():
+                for post, pair, probability in count_pair_draws(state):
+                    weight = log_mass + math.log(probability)
+                    if pair[0] == pair[1]:
+                        if rejection_count < max_rejections:
+                            edges.append((state, post, math.log(probability)))
+                    else:
+                        accepted[post] = logsumexp(
+                            (accepted[post], weight)
+                        ) if post in accepted else weight
+            frontier = forward_layer(frontier, edges)
+
+        aggregated_oracle = {}
+        for remaining, probability in labeled_oracle(physical_initial, max_rejections).items():
+            counts = (sum(card.startswith("A") for card in remaining),
+                      sum(card.startswith("B") for card in remaining))
+            aggregated_oracle[counts] = aggregated_oracle.get(counts, 0.0) + probability
+
+        actual = {state: math.exp(weight) for state, weight in accepted.items()}
+        self.assertEqual(set(actual), set(aggregated_oracle))
+        for state, probability in aggregated_oracle.items():
+            self.assertAlmostEqual(actual[state], probability, places=13)
+        self.assertAlmostEqual(sum(actual.values()), sum(aggregated_oracle.values()), places=13)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
