@@ -17,6 +17,22 @@ DEFAULT_DECK = {
     "beta3": 11, "gamma1": 7, "gamma2": 7,
 }
 TABLES = tuple(DEFAULT_DECK)
+RESPACING_UNIGRAM_PROB = 17 / 36
+RESPACING_BIGRAM_PROB = 19 / 36
+MAX_BIGRAM_RETRIES = 10_000
+
+
+def respacing_chunk_logprob(chunk_length: int, terminal: bool = False) -> float:
+    """Log-probability of a Naibbe v2 respacing chunk.
+
+    A final one-letter remainder is forced by the forward encoder; all other
+    unigrams and all bigrams carry their actual respacing probabilities.
+    """
+    if chunk_length == 1:
+        return 0.0 if terminal else math.log(RESPACING_UNIGRAM_PROB)
+    if chunk_length == 2 and not terminal:
+        return math.log(RESPACING_BIGRAM_PROB)
+    raise ValueError("chunks must be one or two letters; terminal bigrams are invalid")
 
 
 def load_glyph_map(csv_path: str | Path) -> dict[str, str]:
@@ -51,6 +67,7 @@ class Path:
     text: str
     last: str
     glyph_tokens: tuple[str, ...] = ()
+    last_chunk_length: int = 0
 
 
 def build_catalog(glyph_map: dict[str, str]):
@@ -196,7 +213,7 @@ def bigram_paths(state: dict[str, int], accepted_pair: tuple[str, str],
 def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
                   language_logprob: Callable[[str, str], float] | None = None,
                   initial: dict[str, int] = DEFAULT_DECK,
-                  retry_cap: int = 4, beam_width: int = 128):
+                  retry_cap: int = MAX_BIGRAM_RETRIES, beam_width: int = 128):
     """Viterbi-decode a concatenated glyph stream (ciphertext spaces removed).
 
     Returns the best Path or None. Glyph-token boundaries are inferred jointly
@@ -230,13 +247,13 @@ def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
                 state = dict(zip(keys, path.state))
                 for candidate in unigrams.get(glyph, ()):
                     post, deck_score = draw(state, candidate.table, initial)
-                    lp = path.score + deck_score + language_logprob(
-                        path.last, candidate.letter
-                    )
+                    lp = (path.score + deck_score
+                          + respacing_chunk_logprob(1)
+                          + language_logprob(path.last, candidate.letter))
                     expanded.append(Path(
                         lp, tuple(post[key] for key in keys),
                         path.text + candidate.letter, candidate.letter,
-                        path.glyph_tokens + (glyph,)
+                        path.glyph_tokens + (glyph,), 1
                     ))
 
                 candidate = bigrams.get(glyph)
@@ -250,19 +267,39 @@ def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
                         second_lp = language_logprob(candidate.first_letter,
                                                      candidate.second_letter)
                         expanded.append(Path(
-                            path.score + deck_score + first_lp + second_lp,
+                            (path.score + deck_score
+                             + respacing_chunk_logprob(2)
+                             + first_lp + second_lp),
                             tuple(post[key] for key in keys),
                             path.text + candidate.first_letter + candidate.second_letter,
                             candidate.second_letter,
-                            path.glyph_tokens + (glyph,)
+                            path.glyph_tokens + (glyph,), 2
                         ))
+            terminal_offset = end == len(glyph_stream)
             paths_by_offset[end] = sorted(
-                _dedupe_paths(expanded, keys) ,
-                key=lambda item: item.score, reverse=True
+                _dedupe_paths(expanded, keys),
+                key=lambda item: (
+                    item.score - math.log(RESPACING_UNIGRAM_PROB)
+                    if terminal_offset and item.last_chunk_length == 1
+                    else item.score
+                ), reverse=True
             )[:beam_width]
 
     finals = paths_by_offset.get(len(glyph_stream), [])
-    return max(finals, key=lambda item: item.score) if finals else None
+    if not finals:
+        return None
+    best = max(
+        finals,
+        key=lambda item: (
+            item.score - math.log(RESPACING_UNIGRAM_PROB)
+            if item.last_chunk_length == 1 else item.score
+        )
+    )
+    if best.last_chunk_length == 1:
+        return Path(best.score - math.log(RESPACING_UNIGRAM_PROB),
+                    best.state, best.text, best.last, best.glyph_tokens,
+                    best.last_chunk_length)
+    return best
 
 
 def _dedupe_paths(paths, keys):
