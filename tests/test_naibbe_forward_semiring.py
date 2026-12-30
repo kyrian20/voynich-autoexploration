@@ -537,5 +537,36 @@ class ForwardSemiringTests(unittest.TestCase):
         )
 
 
+    def test_forward_preserves_distinct_output_histories_after_state_merge(self):
+        # Distinct texts may share the same future decoder state. Their
+        # state mass can be combined for reachability, but not assigned to
+        # either text: retain a separate output-conditioned mass.
+        from naibbe_forward_semiring import forward_layer_with_outputs
+
+        start = {("deck0", ()): 0.0}
+        first = forward_layer_with_outputs(
+            start,
+            (("deck0", "deck1", "a", math.log(0.4)),
+             ("deck0", "deck1", "b", math.log(0.6))),
+        )
+        self.assertAlmostEqual(math.exp(first[("deck1", ("a",))]), 0.4)
+        self.assertAlmostEqual(math.exp(first[("deck1", ("b",))]), 0.6)
+
+        # Same output reached by two parallel paths is summed, while the
+        # distinct output remains a separate hypothesis.
+        second = forward_layer_with_outputs(
+            first,
+            (("deck1", "deck2", "x", math.log(0.5)),
+             ("deck1", "deck2", "x", math.log(0.25))),
+        )
+        self.assertAlmostEqual(
+            math.exp(second[("deck2", ("a", "x"))]), 0.3, places=14
+        )
+        self.assertAlmostEqual(
+            math.exp(second[("deck2", ("b", "x"))]), 0.45, places=14
+        )
+        self.assertEqual(len(second), 2)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
