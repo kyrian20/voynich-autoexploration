@@ -46,8 +46,8 @@ def calc(m,a,pair):
  bad=bad_pairs(m,a,*pair); full,rem=divmod(10000,39)
  n39=cycle_count(bad,39); n16=cycle_count(bad,rem)
  p39=Fraction(n39,math.factorial(78));p16=Fraction(n16,falling(78,2*rem))
- if n39==0: logp=float("-inf"); ptotal=0.0
- elif n16==0: logp=float("-inf");ptotal=0.0
+ if n39==0: logp=None; ptotal=0.0
+ elif n16==0: logp=None;ptotal=0.0
  else:
   logp=full*(math.log(n39)-math.lgamma(79))+math.log(n16)-math.log(falling(78,2*rem))
   ptotal=math.exp(logp) if logp>-745 else 0.0
@@ -65,6 +65,6 @@ def main():
   raise SystemExit("pair must contain two letters in the pinned 23-letter alphabet")
  results=[calc(m,a,p) for p in pairs]
  summary={"mapping_sha256":h,"mapping_rows":n,"alphabet":"".join(a),"alphabet_size":len(a),"pairs_tested":len(results),"pairs_with_nonzero_39_rejection_probability":[r["pair"] for r in results if r["p39_exact_numerator"]>0],"pairs_where_39_rejections_are_impossible":[r["pair"] for r in results if r["p39_exact_numerator"]==0],"all_pairs_39_rejection_impossible":all(r["p39_exact_numerator"]==0 for r in results),"total_attempts":10000,"deck":dict(zip(C,D)),"results":results}
- Path(z.output).write_text(json.dumps(summary,indent=2,sort_keys=True)+"\\n")
+ Path(z.output).write_text(json.dumps(summary,indent=2,sort_keys=True,allow_nan=False)+"\n")
  print(json.dumps({k:v for k,v in summary.items() if k!="results"},indent=2,sort_keys=True))
 if __name__=="__main__":main()
