@@ -5,7 +5,9 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research"))
-from naibbe_forward_semiring import forward_layer, logsumexp, merge_log_masses
+from naibbe_forward_semiring import (
+    forward_layer, forward_layer_with_outputs, logsumexp, merge_log_masses,
+)
 
 
 class ForwardSemiringTests(unittest.TestCase):
@@ -721,6 +723,42 @@ class ForwardSemiringTests(unittest.TestCase):
                 self.assertEqual(physical_reject, class_reject)
                 self.assertGreaterEqual(physical_reject, 0)
                 self.assertLessEqual(physical_reject, physical_total)
+
+
+    def test_forward_outputs_merge_only_when_output_histories_match(self):
+        # Distinct emitted symbols stay separate even when decoder states merge.
+        masses = {("start", ()): 0.0}
+        transitions = (
+            ("start", "joined", "a", math.log(0.2)),
+            ("start", "joined", "b", math.log(0.3)),
+            ("start", "joined", "a", math.log(0.5)),
+        )
+        actual = forward_layer_with_outputs(masses, transitions)
+        self.assertEqual(set(actual), {
+            ("joined", ("a",)), ("joined", ("b",)),
+        })
+        self.assertAlmostEqual(actual[("joined", ("a",))], math.log(0.7), places=14)
+        self.assertAlmostEqual(actual[("joined", ("b",))], math.log(0.3), places=14)
+        self.assertAlmostEqual(sum(math.exp(v) for v in actual.values()), 1.0, places=14)
+
+    def test_forward_outputs_preserve_prefix_and_merge_identical_suffix_paths(self):
+        # Different output prefixes remain distinct after the same suffix;
+        # parallel paths with identical complete output are summed.
+        masses = {
+            ("state_A", ("x",)): math.log(0.2),
+            ("state_B", ("y",)): math.log(0.3),
+        }
+        transitions = (
+            ("state_A", "end", "z", math.log(0.5)),
+            ("state_A", "end", "z", math.log(0.5)),
+            ("state_B", "end", "z", math.log(1.0)),
+        )
+        actual = forward_layer_with_outputs(masses, transitions)
+        self.assertEqual(set(actual), {
+            ("end", ("x", "z")), ("end", ("y", "z")),
+        })
+        self.assertAlmostEqual(math.exp(actual[("end", ("x", "z"))]), 0.2, places=14)
+        self.assertAlmostEqual(math.exp(actual[("end", ("y", "z"))]), 0.3, places=14)
 
 
 if __name__ == "__main__":
