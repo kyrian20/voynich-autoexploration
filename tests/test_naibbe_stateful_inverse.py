@@ -6,7 +6,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research"))
 from naibbe_stateful_inverse import (
-    bigram_paths, build_catalog, decode_stream, draw_pair, load_glyph_map,
+    bigram_paths, build_catalog, decode_lines, decode_stream, draw_pair, load_glyph_map,
     respacing_chunk_logprob, RESPACING_UNIGRAM_PROB, RESPACING_BIGRAM_PROB,
 )
 
@@ -154,6 +154,53 @@ class StatefulInverseTests(unittest.TestCase):
         # One card from a six-card toy deck has probability 1/6; the final
         # singleton is forced and therefore contributes no 17/36 penalty.
         self.assertAlmostEqual(result.score, math.log(1 / 6))
+
+
+
+    def test_decode_lines_resets_deck_for_each_input_line(self):
+        glyph_map = {}
+        for table_index, table in enumerate(CLASSES):
+            for letter_index, letter in enumerate(("a", "b")):
+                glyph_map[f"unigram_{table}_{letter}"] = f"U{table_index}{letter_index}"
+                glyph_map[f"prefix_{table}_{letter}"] = f"P{table_index}{letter_index}"
+                glyph_map[f"suffix_{table}_{letter}"] = f"S{table_index}{letter_index}"
+
+        _, accepted, _, _, _ = build_catalog(glyph_map)
+        target = next(
+            glyph for glyph, candidate in accepted.items()
+            if candidate.first_table == "alpha"
+            and candidate.second_table == "beta1"
+            and candidate.first_letter == "a"
+            and candidate.second_letter == "b"
+        )
+        initial = {table: 2 for table in CLASSES}
+        results = decode_lines(
+            [target, target], glyph_map, initial=initial,
+            retry_cap=0, beam_width=32,
+        )
+        self.assertEqual(len(results), 2)
+        self.assertTrue(all(result is not None for result in results))
+        self.assertEqual([result.text for result in results], ["ab", "ab"])
+        self.assertEqual(results[0].state, results[1].state)
+        self.assertEqual(results[0].score, results[1].score)
+
+    def test_line_decoder_resets_deck_where_continuous_stream_cannot(self):
+        glyph_map = {
+            "unigram_alpha_a": "ua",
+            "unigram_beta1_b": "ub",
+        }
+        initial = {table: 0 for table in CLASSES}
+        initial["alpha"] = 1
+        initial["beta1"] = 1
+        line_results = decode_lines(
+            ["ua", "ua"], glyph_map, initial=initial,
+            retry_cap=0, beam_width=8,
+        )
+        self.assertEqual([result.text for result in line_results], ["a", "a"])
+        self.assertIsNone(decode_stream(
+            "uaua", glyph_map, initial=initial,
+            retry_cap=0, beam_width=8,
+        ))
 
     def test_empty_stream_returns_empty_path(self):
         result = decode_stream("", {}, initial={"A": 1}, retry_cap=0)
