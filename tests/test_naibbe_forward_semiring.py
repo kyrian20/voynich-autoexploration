@@ -151,11 +151,11 @@ class ForwardSemiringTests(unittest.TestCase):
 
 
     def test_retry_rejection_forward_matches_exhaustive_attempt_tree(self):
-        # Toy encoder: a four-card deck (2 A, 2 B). Ordered pair AA is
-        # rejected; every other pair is accepted. A rejected pair consumes
+        # Toy encoder: a four-card deck (2 A, 2 B). Ordered pairs AA and BB are
+        # rejected; mixed pairs are accepted. A rejected pair consumes
         # both cards. At most two rejections may precede the accepted pair.
         initial = (2, 2)
-        rejected = {(0, 0)}
+        rejected = {(0, 0), (1, 1)}
         max_rejections = 2
 
         def draw_one(state):
