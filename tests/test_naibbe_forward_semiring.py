@@ -500,5 +500,37 @@ class ForwardSemiringTests(unittest.TestCase):
         self.assertAlmostEqual(sum(actual.values()), sum(expected.values()), places=13)
 
 
+
+    def test_forward_sums_convergent_histories_before_shared_suffix(self):
+        # Two distinct histories reach the same complete state. Both then
+        # traverse the same suffix. Forward probability must retain both
+        # histories; Viterbi keeps only the larger one.
+        import math
+
+        log_mass = math.log
+        first = forward_layer(
+            {"history_A": log_mass(0.2), "history_B": log_mass(0.3)},
+            [
+                ("history_A", "merged_state", log_mass(1.0)),
+                ("history_B", "merged_state", log_mass(1.0)),
+            ],
+        )
+        self.assertAlmostEqual(math.exp(first["merged_state"]), 0.5, places=14)
+
+        second = forward_layer(
+            first,
+            [("merged_state", "terminal", log_mass(0.7))],
+        )
+        forward_probability = math.exp(second["terminal"])
+        viterbi_probability = 0.3 * 0.7
+
+        self.assertAlmostEqual(forward_probability, 0.35, places=14)
+        self.assertAlmostEqual(viterbi_probability, 0.21, places=14)
+        self.assertGreater(forward_probability, viterbi_probability)
+        self.assertAlmostEqual(
+            forward_probability / viterbi_probability, 5.0 / 3.0, places=14
+        )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
