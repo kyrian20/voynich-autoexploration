@@ -150,5 +150,75 @@ class ForwardSemiringTests(unittest.TestCase):
         self.assertAlmostEqual(sum(actual.values()), 1.0, places=14)
 
 
+    def test_retry_rejection_forward_matches_exhaustive_attempt_tree(self):
+        # Toy encoder: a four-card deck (2 A, 2 B). Ordered pair AA is
+        # rejected; every other pair is accepted. A rejected pair consumes
+        # both cards. At most two rejections may precede the accepted pair.
+        initial = (2, 2)
+        rejected = {(0, 0)}
+        max_rejections = 2
+
+        def draw_one(state):
+            current = initial if sum(state) == 0 else state
+            total = sum(current)
+            outcomes = []
+            for card_class, count in enumerate(current):
+                if count:
+                    post = list(current)
+                    post[card_class] -= 1
+                    outcomes.append((tuple(post), card_class, count / total))
+            return outcomes
+
+        def draw_pairs(state):
+            outcomes = []
+            for after_first, first, p_first in draw_one(state):
+                for after_second, second, p_second in draw_one(after_first):
+                    outcomes.append((after_second, (first, second), p_first * p_second))
+            return outcomes
+
+        # Independent recursive tree enumeration. Rejected attempts recurse;
+        # accepted attempts terminate. The retry cap is explicit.
+        def enumerate_attempts(state, rejections_left, probability=1.0):
+            accepted = {}
+            for post, pair, pair_probability in draw_pairs(state):
+                mass = probability * pair_probability
+                if pair in rejected and rejections_left:
+                    tail = enumerate_attempts(post, rejections_left - 1, mass)
+                    for terminal, value in tail.items():
+                        accepted[terminal] = accepted.get(terminal, 0.0) + value
+                elif pair not in rejected:
+                    accepted[post] = accepted.get(post, 0.0) + mass
+            return accepted
+
+        oracle = enumerate_attempts(initial, max_rejections)
+
+        # Forward propagation over retry layers; rejected outcomes remain
+        # live, accepted outcomes are accumulated as terminal probability.
+        frontier = {initial: 0.0}
+        accepted_mass = {}
+        for rejection_count in range(max_rejections + 1):
+            edges = []
+            accepted_edges = []
+            for state, log_mass in frontier.items():
+                for post, pair, probability in draw_pairs(state):
+                    edge = (state, post, math.log(probability))
+                    if pair in rejected:
+                        if rejection_count < max_rejections:
+                            edges.append(edge)
+                    else:
+                        accepted_edges.append((post, log_mass + math.log(probability)))
+            for terminal, log_mass in accepted_edges:
+                accepted_mass[terminal] = logsumexp(
+                    (accepted_mass[terminal], log_mass)
+                ) if terminal in accepted_mass else log_mass
+            frontier = forward_layer(frontier, edges)
+
+        actual = {state: math.exp(weight) for state, weight in accepted_mass.items()}
+        self.assertEqual(set(actual), set(oracle))
+        for state, probability in oracle.items():
+            self.assertAlmostEqual(actual[state], probability, places=13)
+        self.assertAlmostEqual(sum(actual.values()), sum(oracle.values()), places=13)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
