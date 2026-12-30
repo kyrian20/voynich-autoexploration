@@ -1,4 +1,5 @@
 import math
+import inspect
 import pathlib
 import sys
 import unittest
@@ -6,6 +7,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research"))
 from naibbe_stateful_inverse import (
+    MAX_BIGRAM_RETRIES, MAX_SUCCESSFUL_REJECTIONS,
     bigram_paths, build_catalog, decode_lines, decode_stream, draw_pair, load_glyph_map,
     respacing_chunk_logprob, RESPACING_UNIGRAM_PROB, RESPACING_BIGRAM_PROB,
 )
@@ -119,6 +121,11 @@ class StatefulInverseTests(unittest.TestCase):
         state, score = retried_twice[0]
         self.assertEqual(state, {"A": 0, "B": 0})
         self.assertAlmostEqual(score, math.log(0.125))
+
+    def test_upstream_retry_limit_counts_total_attempts(self):
+        self.assertEqual(MAX_BIGRAM_RETRIES, 10_000)
+        self.assertEqual(MAX_SUCCESSFUL_REJECTIONS, 9_999)
+        self.assertEqual(inspect.signature(bigram_paths).parameters['retry_cap'].default, 9_999)
 
     def test_respacing_chunk_probabilities_and_terminal_singleton(self):
         self.assertAlmostEqual(math.exp(respacing_chunk_logprob(1)), 17 / 36)
