@@ -53,7 +53,18 @@ def calc(m,a,pair):
   ptotal=math.exp(logp) if logp>-745 else 0.0
  return {"pair":pair,"rejected_class_pairs":len(bad),"full_78_card_decks":full,"final_partial_deck_attempts":rem,"p39_exact_numerator":n39,"p39_exact_denominator":math.factorial(78),"p_39_rejects_one_deck":float(p39),"p16_exact_numerator":n16,"p16_exact_denominator":falling(78,2*rem),"p_16_rejects_final_deck":float(p16),"log_p_all_10000_rejected":logp,"p_all_10000_rejected":ptotal,"impossible_to_reject_all_39_attempts_in_one_deck":n39==0,"method":"Exact integer DP over remaining counts of six card classes; transition multiplicities count physical ordered card draws, eliminating floating-point underflow."}
 def main():
- ap=argparse.ArgumentParser();ap.add_argument("--mapping",default="research/vendor/naibbe-tables-5145f526.csv");ap.add_argument("--pair",default="ue");ap.add_argument("--output",default="naibbe-10000-retry-exhaustion.json");z=ap.parse_args()
- m,a,h,n=load(Path(z.mapping));r=calc(m,a,z.pair);r.update(mapping_sha256=h,mapping_rows=n,alphabet="".join(a),total_attempts=10000,deck=dict(zip(C,D)))
- Path(z.output).write_text(json.dumps(r,indent=2,sort_keys=True)+"\n");print(json.dumps(r,indent=2,sort_keys=True))
+ ap=argparse.ArgumentParser()
+ ap.add_argument("--mapping",default="research/vendor/naibbe-tables-5145f526.csv")
+ ap.add_argument("--pair",default="ue")
+ ap.add_argument("--all-pairs",action="store_true")
+ ap.add_argument("--output",default="naibbe-10000-retry-exhaustion.json")
+ z=ap.parse_args()
+ m,a,h,n=load(Path(z.mapping))
+ pairs=[x+y for x in a for y in a] if z.all_pairs else [z.pair]
+ if any(len(p)!=2 or any(c not in a for c in p) for p in pairs):
+  raise SystemExit("pair must contain two letters in the pinned 23-letter alphabet")
+ results=[calc(m,a,p) for p in pairs]
+ summary={"mapping_sha256":h,"mapping_rows":n,"alphabet":"".join(a),"alphabet_size":len(a),"pairs_tested":len(results),"pairs_with_nonzero_39_rejection_probability":[r["pair"] for r in results if r["p39_exact_numerator"]>0],"pairs_where_39_rejections_are_impossible":[r["pair"] for r in results if r["p39_exact_numerator"]==0],"all_pairs_39_rejection_impossible":all(r["p39_exact_numerator"]==0 for r in results),"total_attempts":10000,"deck":dict(zip(C,D)),"results":results}
+ Path(z.output).write_text(json.dumps(summary,indent=2,sort_keys=True)+"\\n")
+ print(json.dumps({k:v for k,v in summary.items() if k!="results"},indent=2,sort_keys=True))
 if __name__=="__main__":main()
