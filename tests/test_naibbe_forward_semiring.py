@@ -568,5 +568,37 @@ class ForwardSemiringTests(unittest.TestCase):
         self.assertEqual(len(second), 2)
 
 
+    def test_output_conditioned_forward_sums_only_identical_text_histories(self):
+        from naibbe_forward_semiring import forward_layer_with_outputs
+
+        # Two distinct hidden paths emit the same symbol and converge; a
+        # third emits another symbol. Only the identical output histories
+        # may be merged at the shared decoder state.
+        first = forward_layer_with_outputs(
+            {("start", ()): 0.0},
+            (("start", "joined", "a", math.log(0.2)),
+             ("start", "joined", "a", math.log(0.3)),
+             ("start", "joined", "b", math.log(0.5))),
+        )
+        self.assertAlmostEqual(
+            math.exp(first[("joined", ("a",))]), 0.5, places=14
+        )
+        self.assertAlmostEqual(
+            math.exp(first[("joined", ("b",))]), 0.5, places=14
+        )
+        self.assertEqual(len(first), 2)
+
+        second = forward_layer_with_outputs(
+            first,
+            (("joined", "terminal", "x", math.log(0.4)),),
+        )
+        self.assertAlmostEqual(
+            math.exp(second[("terminal", ("a", "x"))]), 0.2, places=14
+        )
+        self.assertAlmostEqual(
+            math.exp(second[("terminal", ("b", "x"))]), 0.2, places=14
+        )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
