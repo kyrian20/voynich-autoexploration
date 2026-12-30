@@ -20,6 +20,9 @@ TABLES = tuple(DEFAULT_DECK)
 RESPACING_UNIGRAM_PROB = 17 / 36
 RESPACING_BIGRAM_PROB = 19 / 36
 MAX_BIGRAM_RETRIES = 10_000
+# Upstream tries at most 10,000 total bigram attempts; after 9,999 rejects,
+# the 10,000th attempt is the final successful candidate (or fallback).
+MAX_SUCCESSFUL_REJECTIONS = MAX_BIGRAM_RETRIES - 1
 
 
 def respacing_chunk_logprob(chunk_length: int, terminal: bool = False) -> float:
@@ -166,8 +169,13 @@ def _prune_frontier(frontier, width):
 def bigram_paths(state: dict[str, int], accepted_pair: tuple[str, str],
                  rejected_pairs: Iterable[tuple[str, str]],
                  initial: dict[str, int] = DEFAULT_DECK,
-                 retry_cap: int = MAX_BIGRAM_RETRIES, beam_width: int = 128):
+                 retry_cap: int = MAX_SUCCESSFUL_REJECTIONS, beam_width: int = 128):
     """Enumerate successful bigram paths after 0..retry_cap rejected attempts.
+
+    retry_cap counts rejected attempts, not total attempts. The pinned
+    upstream loop permits at most 10,000 total attempts, so its final
+    successful attempt can follow at most 9,999 rejections. The upstream
+    all-rejected fallback after 10,000 failures is not represented here.
 
     Each rejected attempt consumes two cards. The accepted attempt consumes
     two more cards. Draws reset the deck exactly between any two cards when
@@ -222,7 +230,7 @@ def bigram_paths(state: dict[str, int], accepted_pair: tuple[str, str],
 def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
                   language_logprob: Callable[[str, str], float] | None = None,
                   initial: dict[str, int] = DEFAULT_DECK,
-                  retry_cap: int = MAX_BIGRAM_RETRIES, beam_width: int = 128):
+                  retry_cap: int = MAX_SUCCESSFUL_REJECTIONS, beam_width: int = 128):
     """Viterbi-decode a concatenated glyph stream (ciphertext spaces removed).
 
     Returns the best Path or None. Glyph-token boundaries are inferred jointly
@@ -329,7 +337,7 @@ def _dedupe_paths(paths, keys):
 def decode_continuous_stream(glyph_stream: str, glyph_map: dict[str, str],
                              language_logprob: Callable[[str, str], float] | None = None,
                              initial: dict[str, int] = DEFAULT_DECK,
-                             retry_cap: int = MAX_BIGRAM_RETRIES, beam_width: int = 128):
+                             retry_cap: int = MAX_SUCCESSFUL_REJECTIONS, beam_width: int = 128):
     """Explicitly decode one continuous stream without line-boundary resets."""
     return decode_stream(
         glyph_stream, glyph_map, language_logprob, initial, retry_cap, beam_width
@@ -339,7 +347,7 @@ def decode_continuous_stream(glyph_stream: str, glyph_map: dict[str, str],
 def decode_lines(lines: Iterable[str], glyph_map: dict[str, str],
                  language_logprob: Callable[[str, str], float] | None = None,
                  initial: dict[str, int] = DEFAULT_DECK,
-                 retry_cap: int = MAX_BIGRAM_RETRIES, beam_width: int = 128) -> list[Path | None]:
+                 retry_cap: int = MAX_SUCCESSFUL_REJECTIONS, beam_width: int = 128) -> list[Path | None]:
     """Decode encoder-style lines independently, resetting the deck per line.
 
     The pinned upstream file driver calls its encoder once per input line;
