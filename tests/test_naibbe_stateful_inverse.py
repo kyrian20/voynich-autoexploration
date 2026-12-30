@@ -81,6 +81,19 @@ class StatefulInverseTests(unittest.TestCase):
         )
         self.assertEqual(noisy_result.text, "ab")
 
+    def test_impossible_unigram_card_class_is_skipped(self):
+        glyph_map = {}
+        for table_index, table in enumerate(CLASSES):
+            for letter_index, letter in enumerate(("a", "b")):
+                glyph_map[f"unigram_{table}_{letter}"] = f"U{table_index}{letter_index}"
+                glyph_map[f"prefix_{table}_{letter}"] = f"P{table_index}{letter_index}"
+                glyph_map[f"suffix_{table}_{letter}"] = f"S{table_index}{letter_index}"
+        initial = {table: 1 for table in CLASSES}
+        initial["beta1"] = 0
+        # U10 is emitted only by a beta1 unigram, but that class has no cards.
+        result = decode_stream("U10", glyph_map, initial=initial, retry_cap=0)
+        self.assertIsNone(result)
+
     def test_pinned_mapping_acceptance_matches_unique_pair_rule(self):
         glyph_map = load_glyph_map(
             ROOT / "research/vendor/naibbe-tables-5145f526.csv"
