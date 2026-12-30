@@ -600,5 +600,54 @@ class ForwardSemiringTests(unittest.TestCase):
         )
 
 
+    def test_output_conditioned_forward_matches_independent_path_enumeration(self):
+        # Exhaustive oracle over a two-layer hidden-state graph. It retains
+        # complete emitted strings and independently sums path probabilities.
+        from collections import defaultdict
+        from naibbe_forward_semiring import forward_layer_with_outputs
+
+        layers = [
+            (("s", "u", "a", 0.2), ("s", "u", "a", 0.3),
+             ("s", "v", "b", 0.5)),
+            (("u", "t", "x", 0.4), ("u", "t", "y", 0.6),
+             ("v", "t", "x", 1.0)),
+        ]
+
+        paths = [("s", (), 1.0)]
+        for layer in layers:
+            expanded = []
+            for state, output, mass in paths:
+                for source, destination, emitted, weight in layer:
+                    if source == state:
+                        expanded.append(
+                            (destination, output + (emitted,), mass * weight)
+                        )
+            paths = expanded
+
+        oracle = defaultdict(float)
+        for state, output, mass in paths:
+            oracle[(state, output)] += mass
+
+        actual = {key: math.exp(value) for key, value in
+                  {("s", ()): 0.0}.items()}
+        frontier = {("s", ()): 0.0}
+        for layer in layers:
+            frontier = forward_layer_with_outputs(
+                frontier,
+                tuple((src, dst, symbol, math.log(weight))
+                      for src, dst, symbol, weight in layer),
+            )
+        actual = {key: math.exp(value) for key, value in frontier.items()}
+
+        self.assertEqual(set(actual), set(oracle))
+        for key, probability in oracle.items():
+            self.assertAlmostEqual(actual[key], probability, places=14)
+
+        # Marginalizing over output strings must recover the state-only
+        # forward mass at the terminal state.
+        self.assertAlmostEqual(sum(actual.values()), 1.0, places=14)
+        self.assertAlmostEqual(sum(oracle.values()), 1.0, places=14)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
