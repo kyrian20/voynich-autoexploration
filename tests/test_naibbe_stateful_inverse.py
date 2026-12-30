@@ -7,6 +7,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research"))
 from naibbe_stateful_inverse import (
     bigram_paths, build_catalog, decode_stream, draw_pair, load_glyph_map,
+    respacing_chunk_logprob, RESPACING_UNIGRAM_PROB, RESPACING_BIGRAM_PROB,
 )
 
 CLASSES = ("alpha", "beta1", "beta2", "beta3", "gamma1", "gamma2")
@@ -95,6 +96,41 @@ class StatefulInverseTests(unittest.TestCase):
         state, score = retried_twice[0]
         self.assertEqual(state, {"A": 0, "B": 0})
         self.assertAlmostEqual(score, math.log(0.125))
+
+    def test_respacing_chunk_probabilities_and_terminal_singleton(self):
+        self.assertAlmostEqual(math.exp(respacing_chunk_logprob(1)), 17 / 36)
+        self.assertAlmostEqual(math.exp(respacing_chunk_logprob(2)), 19 / 36)
+        self.assertEqual(respacing_chunk_logprob(1, terminal=True), 0.0)
+        with self.assertRaises(ValueError):
+            respacing_chunk_logprob(2, terminal=True)
+
+    def test_respacing_segmentations_normalize_for_short_strings(self):
+        # Forward-respacing probability mass over every segmentation is one.
+        for length in range(1, 10):
+            mass = [0.0] * (length + 1)
+            mass[0] = 1.0
+            for offset in range(length):
+                if offset == length - 1:
+                    mass[offset + 1] += mass[offset]
+                else:
+                    mass[offset + 1] += mass[offset] * RESPACING_UNIGRAM_PROB
+                    mass[offset + 2] += mass[offset] * RESPACING_BIGRAM_PROB
+            self.assertAlmostEqual(mass[length], 1.0, places=12)
+
+    def test_decoder_does_not_penalize_forced_terminal_singleton(self):
+        glyph_map = {}
+        for table_index, table in enumerate(CLASSES):
+            for letter_index, letter in enumerate(("a", "b")):
+                glyph_map[f"unigram_{table}_{letter}"] = f"U{table_index}{letter_index}"
+                glyph_map[f"prefix_{table}_{letter}"] = f"P{table_index}{letter_index}"
+                glyph_map[f"suffix_{table}_{letter}"] = f"S{table_index}{letter_index}"
+        initial = {table: 1 for table in CLASSES}
+        result = decode_stream("U00", glyph_map, initial=initial, retry_cap=0)
+        self.assertIsNotNone(result)
+        self.assertEqual(result.text, "a")
+        # One card from a six-card toy deck has probability 1/6; the final
+        # singleton is forced and therefore contributes no 17/36 penalty.
+        self.assertAlmostEqual(result.score, math.log(1 / 6))
 
     def test_empty_stream_returns_empty_path(self):
         result = decode_stream("", {}, initial={"A": 1}, retry_cap=0)
