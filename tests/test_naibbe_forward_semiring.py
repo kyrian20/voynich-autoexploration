@@ -94,7 +94,12 @@ class ForwardSemiringTests(unittest.TestCase):
         self.assertEqual(set(actual), set(oracle))
         for state in oracle:
             self.assertAlmostEqual(actual[state], oracle[state], places=14)
-        self.assertAlmostEqual(sum(actual.values()), 1.0, places=14)
+        # This graph is intentionally sub-stochastic: the a -> x edge
+        # carries 0.4 mass, so 0.15 of the initial mass has no outgoing
+        # transition. Compare against the enumerated oracle, not 1.0.
+        self.assertAlmostEqual(
+            sum(actual.values()), sum(oracle.values()), places=14
+        )
 
 
     def test_tiny_finite_deck_forward_matches_physical_draw_enumeration(self):
