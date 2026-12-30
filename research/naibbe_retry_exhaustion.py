@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Exact DP for probability that all 10,000 Naibbe bigram attempts are rejected."""
+"""Exact integer-DP for exhaustion of all 10,000 Naibbe v2 bigram attempts."""
 import argparse,csv,hashlib,json,math
 from collections import defaultdict
+from fractions import Fraction
 from pathlib import Path
 C=("alpha","beta1","beta2","beta3","gamma1","gamma2")
 D=(28,14,11,11,7,7)
@@ -21,28 +22,36 @@ def bad_pairs(m,a,x,y):
    for d in C:
     for w in a: cat[p[c,z]+s[d,w]].add((c,z,d,w))
  return {(c,d) for c in C for d in C if p[c,x]+s[d,y] in u or len(cat[p[c,x]+s[d,y]])!=1}
-def cycle(bad,n):
- states={D:1.0}
+def cycle_count(bad,n):
+ # Integer multiplicities: every ordered physical-card permutation is equally likely.
+ states={D:1}
  for _ in range(n):
-  nxt=defaultdict(float)
-  for rem,prob in states.items():
-   total=sum(rem)
+  nxt=defaultdict(int)
+  for rem,count in states.items():
    for i,ci in enumerate(C):
     if not rem[i]: continue
     for j,cj in enumerate(C):
      if (ci,cj) not in bad: continue
-     second=rem[j]-(i==j)
-     if second<=0: continue
-     q=prob*rem[i]/total*second/(total-1)
-     v=list(rem);v[i]-=1;v[j]-=1;nxt[tuple(v)]+=q
+     ways=rem[i]*(rem[j]-(i==j))
+     if ways<=0: continue
+     v=list(rem);v[i]-=1;v[j]-=1;nxt[tuple(v)]+=count*ways
   states=nxt
-  if not states:return 0.0
- return math.fsum(states.values())
+  if not states:return 0
+ return sum(states.values())
+def falling(n,k):
+ r=1
+ for x in range(n-k+1,n+1):r*=x
+ return r
 def calc(m,a,pair):
  bad=bad_pairs(m,a,*pair); full,rem=divmod(10000,39)
- p39=cycle(bad,39);p16=cycle(bad,rem)
- logp=full*math.log(p39) + math.log(p16) if p39>0 and p16>0 else float("-inf")
- return {"pair":pair,"rejected_class_pairs":len(bad),"full_78_card_decks":full,"final_partial_deck_attempts":rem,"p_39_rejects_one_deck":p39,"p_16_rejects_final_deck":p16,"log_p_all_10000_rejected":logp,"p_all_10000_rejected":math.exp(logp) if logp>-745 else 0.0,"method":"Exact DP over remaining counts of six card classes; 39 disjoint ordered pairs per independently shuffled 78-card deck."}
+ n39=cycle_count(bad,39); n16=cycle_count(bad,rem)
+ p39=Fraction(n39,math.factorial(78));p16=Fraction(n16,falling(78,2*rem))
+ if n39==0: logp=float("-inf"); ptotal=0.0
+ elif n16==0: logp=float("-inf");ptotal=0.0
+ else:
+  logp=full*(math.log(n39)-math.lgamma(79))+math.log(n16)-math.log(falling(78,2*rem))
+  ptotal=math.exp(logp) if logp>-745 else 0.0
+ return {"pair":pair,"rejected_class_pairs":len(bad),"full_78_card_decks":full,"final_partial_deck_attempts":rem,"p39_exact_numerator":n39,"p39_exact_denominator":math.factorial(78),"p_39_rejects_one_deck":float(p39),"p16_exact_numerator":n16,"p16_exact_denominator":falling(78,2*rem),"p_16_rejects_final_deck":float(p16),"log_p_all_10000_rejected":logp,"p_all_10000_rejected":ptotal,"impossible_to_reject_all_39_attempts_in_one_deck":n39==0,"method":"Exact integer DP over remaining counts of six card classes; transition multiplicities count physical ordered card draws, eliminating floating-point underflow."}
 def main():
  ap=argparse.ArgumentParser();ap.add_argument("--mapping",default="research/vendor/naibbe-tables-5145f526.csv");ap.add_argument("--pair",default="ue");ap.add_argument("--output",default="naibbe-10000-retry-exhaustion.json");z=ap.parse_args()
  m,a,h,n=load(Path(z.mapping));r=calc(m,a,z.pair);r.update(mapping_sha256=h,mapping_rows=n,alphabet="".join(a),total_attempts=10000,deck=dict(zip(C,D)))
