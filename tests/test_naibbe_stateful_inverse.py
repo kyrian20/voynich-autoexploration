@@ -83,6 +83,34 @@ class StatefulInverseTests(unittest.TestCase):
         )
         self.assertEqual(noisy_result.text, "ab")
 
+    def test_pinned_table_bigram_roundtrip_with_known_deck_composition(self):
+        glyph_map = load_glyph_map(
+            ROOT / "research/vendor/naibbe-tables-5145f526.csv"
+        )
+        unigrams, accepted, _, _, _ = build_catalog(glyph_map)
+        unigram_glyphs = set(unigrams)
+        chosen = None
+        for glyph, candidate in accepted.items():
+            # Exclude strings that can also be segmented as two unigrams.
+            if any(
+                glyph[:i] in unigram_glyphs and glyph[i:] in unigram_glyphs
+                for i in range(1, len(glyph))
+            ):
+                continue
+            chosen = (glyph, candidate)
+            break
+        self.assertIsNotNone(chosen, "pinned mapping needs a uniquely segmented bigram")
+        glyph, candidate = chosen
+        initial = {table: 0 for table in CLASSES}
+        initial[candidate.first_table] += 1
+        initial[candidate.second_table] += 1
+        result = decode_stream(
+            glyph, glyph_map, initial=initial, retry_cap=0, beam_width=64
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result.text, candidate.first_letter + candidate.second_letter)
+        self.assertEqual(result.glyph_tokens, (glyph,))
+
     def test_impossible_unigram_card_class_is_skipped(self):
         glyph_map = {}
         for table_index, table in enumerate(CLASSES):
