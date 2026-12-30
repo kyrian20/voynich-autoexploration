@@ -57,5 +57,45 @@ class ForwardSemiringTests(unittest.TestCase):
         self.assertAlmostEqual(math.exp(result["b"]), 0.7)
 
 
+    def test_layered_forward_matches_independent_full_path_enumeration(self):
+        # Tiny acyclic graph: two different histories converge on "x", then
+        # branch again. The oracle below enumerates complete paths without
+        # calling any forward-semiring helper.
+        layers = [
+            (("s", "a", 0.25), ("s", "b", 0.75)),
+            (("a", "x", 0.4), ("b", "x", 0.2),
+             ("b", "y", 0.8)),
+            (("x", "z", 0.5), ("x", "w", 0.5),
+             ("y", "z", 1.0)),
+        ]
+
+        def enumerate_paths(node, depth, probability):
+            if depth == len(layers):
+                return [(node, probability)]
+            outcomes = []
+            for source, target, weight in layers[depth]:
+                if source == node:
+                    outcomes.extend(enumerate_paths(
+                        target, depth + 1, probability * weight
+                    ))
+            return outcomes
+
+        oracle = {}
+        for terminal, probability in enumerate_paths("s", 0, 1.0):
+            oracle[terminal] = oracle.get(terminal, 0.0) + probability
+
+        masses = {"s": 0.0}
+        for layer in layers:
+            edges = tuple((source, target, math.log(weight))
+                          for source, target, weight in layer)
+            masses = forward_layer(masses, edges)
+        actual = {state: math.exp(log_mass)
+                  for state, log_mass in masses.items()}
+        self.assertEqual(set(actual), set(oracle))
+        for state in oracle:
+            self.assertAlmostEqual(actual[state], oracle[state], places=14)
+        self.assertAlmostEqual(sum(actual.values()), 1.0, places=14)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
