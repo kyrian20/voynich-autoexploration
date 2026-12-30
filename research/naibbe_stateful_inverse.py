@@ -166,7 +166,7 @@ def _prune_frontier(frontier, width):
 def bigram_paths(state: dict[str, int], accepted_pair: tuple[str, str],
                  rejected_pairs: Iterable[tuple[str, str]],
                  initial: dict[str, int] = DEFAULT_DECK,
-                 retry_cap: int = 4, beam_width: int = 128):
+                 retry_cap: int = MAX_BIGRAM_RETRIES, beam_width: int = 128):
     """Enumerate successful bigram paths after 0..retry_cap rejected attempts.
 
     Each rejected attempt consumes two cards. The accepted attempt consumes
