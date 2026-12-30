@@ -324,3 +324,29 @@ def _dedupe_paths(paths, keys):
         if previous is None or path.score > previous.score:
             best[identity] = path
     return list(best.values())
+
+
+def decode_continuous_stream(glyph_stream: str, glyph_map: dict[str, str],
+                             language_logprob: Callable[[str, str], float] | None = None,
+                             initial: dict[str, int] = DEFAULT_DECK,
+                             retry_cap: int = MAX_BIGRAM_RETRIES, beam_width: int = 128):
+    """Explicitly decode one continuous stream without line-boundary resets."""
+    return decode_stream(
+        glyph_stream, glyph_map, language_logprob, initial, retry_cap, beam_width
+    )
+
+
+def decode_lines(lines: Iterable[str], glyph_map: dict[str, str],
+                 language_logprob: Callable[[str, str], float] | None = None,
+                 initial: dict[str, int] = DEFAULT_DECK,
+                 retry_cap: int = MAX_BIGRAM_RETRIES, beam_width: int = 128) -> list[Path | None]:
+    """Decode encoder-style lines independently, resetting the deck per line.
+
+    The pinned upstream file driver calls its encoder once per input line;
+    each call initializes a fresh deck. Do not concatenate lines before
+    decoding. Each returned Path has a line-local score and final deck state.
+    """
+    return [
+        decode_stream(line, glyph_map, language_logprob, initial, retry_cap, beam_width)
+        for line in lines
+    ]
