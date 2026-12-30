@@ -1,0 +1,60 @@
+name: Two-predecessor pilot reproducibility
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - ".github/workflows/two-predecessor-repro.yml"
+      - "research/analysis/2026-12-30-two-predecessor-pilot.py"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: two-predecessor-repro
+  cancel-in-progress: false
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch frozen input artifact from the original run
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: kyrian20/voynich-autoexploration
+          run-id: 52637505610
+          name: residual-order-integrated-52637505610
+          path: frozen-input
+      - name: Verify frozen input and runner
+        run: |
+          test -s frozen-input/inputs.json
+          python -m py_compile research/analysis/2026-12-30-two-predecessor-pilot.py
+          sha256sum frozen-input/inputs.json
+      - name: Reproduce exploratory pilot
+        run: |
+          python research/analysis/2026-12-30-two-predecessor-pilot.py --inputs frozen-input/inputs.json > two-predecessor-results.json
+          python - <<'PY'
+          import json
+          p=json.load(open("two-predecessor-results.json"))
+          assert p["status"] == "EXPLORATORY_NOT_CONFIRMATORY"
+          labels={x["label"] for x in p["results"]}
+          assert {"ZL3b_split","IT2a_split","Latin_Caesar_218","Italian_Dante_1012"} <= labels
+          print("validated labels:", sorted(labels))
+          PY
+      - name: Preserve reproducibility outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-predecessor-repro-${{ github.run_id }}
+          path: |
+            two-predecessor-results.json
+            frozen-input/inputs.json
+          if-no-files-found: error
+          retention-days: 90
