@@ -243,5 +243,81 @@ class StatefulInverseTests(unittest.TestCase):
         self.assertEqual(result.text, "")
 
 
+    def test_beam_search_matches_independent_exhaustive_retry_enumeration(self):
+        # Independent recursive oracle: enumerate every ordered rejected-pair
+        # sequence, without using the production frontier/pruning helpers.
+        initial = {"A": 2, "B": 2, "C": 1}
+        accepted = ("B", "A")
+        rejected = (("A", "B"), ("C", "A"), ("B", "C"))
+        retry_cap = 3
+
+        def oracle(state, retries, score, output):
+            # Local draw implementation, intentionally separate from draw().
+            def one_draw(current, table):
+                current = dict(initial) if sum(current.values()) == 0 else dict(current)
+                total = sum(current.values())
+                if current.get(table, 0) == 0:
+                    return None
+                probability = current[table] / total
+                current[table] -= 1
+                return current, math.log(probability)
+
+            def pair_draw(current, pair):
+                first = one_draw(current, pair[0])
+                if first is None:
+                    return None
+                second = one_draw(first[0], pair[1])
+                if second is None:
+                    return None
+                return second[0], first[1] + second[1]
+
+            success = pair_draw(state, accepted)
+            if success is not None:
+                output.append((success[0], score + success[1], retries))
+            if retries == retry_cap:
+                return
+            for pair in rejected:
+                failed = pair_draw(state, pair)
+                if failed is not None:
+                    oracle(failed[0], retries + 1, score + failed[1], output)
+
+        expected = []
+        oracle(initial, 0, 0.0, expected)
+        # bigram_paths is a Viterbi search: paths reaching the same remaining
+        # deck state at the same retry depth are future-equivalent. The
+        # production frontier keeps only the highest-scoring such path.
+        # Apply that mathematical equivalence to the independent exhaustive
+        # enumeration before comparing; raw path multiplicity is not output.
+        expected_best_by_state = {}
+        for state, score, retries in expected:
+            key = (tuple(state[name] for name in initial), retries)
+            previous = expected_best_by_state.get(key)
+            if previous is None or score > previous[1]:
+                expected_best_by_state[key] = (state, score, retries)
+        expected_best = sorted(
+            expected_best_by_state.values(), key=lambda item: item[1], reverse=True
+        )
+        actual = bigram_paths(
+            initial, accepted, rejected, initial=initial,
+            retry_cap=retry_cap, beam_width=100000,
+        )
+        self.assertEqual(len(actual), len(expected_best))
+        actual_by_state = {
+            (tuple(state[name] for name in initial), retries): (state, score, retries)
+            for state, score, retries in actual
+        }
+        expected_by_state = {
+            (tuple(state[name] for name in initial), retries): (state, score, retries)
+            for state, score, retries in expected_best
+        }
+        self.assertEqual(set(actual_by_state), set(expected_by_state))
+        for key, expected_item in expected_by_state.items():
+            actual_item = actual_by_state[key]
+            self.assertEqual(actual_item[0], expected_item[0])
+            self.assertEqual(actual_item[2], expected_item[2])
+            self.assertAlmostEqual(actual_item[1], expected_item[1], places=12)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
