@@ -12,13 +12,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterable
 
+from naibbe_respacing_exact import (
+    BIGRAM_PROBABILITY as RESPACING_BIGRAM_PROB,
+    UNIGRAM_PROBABILITY as RESPACING_UNIGRAM_PROB,
+    score_chunk_lengths,
+)
+
 DEFAULT_DECK = {
     "alpha": 28, "beta1": 14, "beta2": 11,
     "beta3": 11, "gamma1": 7, "gamma2": 7,
 }
 TABLES = tuple(DEFAULT_DECK)
-RESPACING_UNIGRAM_PROB = 17 / 36
-RESPACING_BIGRAM_PROB = 19 / 36
 MAX_BIGRAM_RETRIES = 10_000
 # Upstream tries at most 10,000 total bigram attempts; after 9,999 rejects,
 # the 10,000th attempt is the final successful candidate (or fallback).
@@ -26,15 +30,13 @@ MAX_SUCCESSFUL_REJECTIONS = MAX_BIGRAM_RETRIES - 1
 
 
 def respacing_chunk_logprob(chunk_length: int, terminal: bool = False) -> float:
-    """Log-probability of a Naibbe v2 respacing chunk.
-
-    A final one-letter remainder is forced by the forward encoder; all other
-    unigrams and all bigrams carry their actual respacing probabilities.
-    """
+    """Compatibility wrapper around the independently tested exact prior."""
+    if chunk_length == 1 and terminal:
+        return score_chunk_lengths((1,))
     if chunk_length == 1:
-        return 0.0 if terminal else math.log(RESPACING_UNIGRAM_PROB)
+        return score_chunk_lengths((1, 1))
     if chunk_length == 2 and not terminal:
-        return math.log(RESPACING_BIGRAM_PROB)
+        return score_chunk_lengths((2, 1)) - math.log(RESPACING_UNIGRAM_PROB)
     raise ValueError("chunks must be one or two letters; terminal bigrams are invalid")
 
 
