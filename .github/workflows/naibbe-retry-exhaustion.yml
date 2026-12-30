@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s tests -p "test_naibbe_retry_exhaustion.py" -v
-      - run: python research/naibbe_retry_exhaustion.py --pair ue --output naibbe-10000-retry-exhaustion.json
+      - run: python research/naibbe_retry_exhaustion.py --all-pairs --output naibbe-10000-retry-exhaustion.json
       - run: sha256sum research/vendor/naibbe-tables-5145f526.csv research/naibbe_retry_exhaustion.py tests/test_naibbe_retry_exhaustion.py naibbe-10000-retry-exhaustion.json > naibbe-10000-retry-exhaustion-hashes.txt
       - uses: actions/upload-artifact@v4
         with:
