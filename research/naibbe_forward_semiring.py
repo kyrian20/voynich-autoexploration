@@ -53,3 +53,32 @@ def forward_layer(
                 masses[source] + log_weight
             )
     return merge_log_masses(incoming)
+
+
+def forward_layer_with_outputs(
+    masses: Mapping[tuple[Hashable, tuple[Hashable, ...]], float],
+    transitions: Iterable[tuple[Hashable, Hashable, Hashable, float]],
+) -> dict[tuple[Hashable, tuple[Hashable, ...]], float]:
+    """Propagate while retaining distinct emitted output histories.
+
+    Input keys are (decoder_state, emitted_output_tuple). Each edge is
+    (source_state, destination_state, emitted_symbol, log_weight). Paths with
+    the same destination state *and* same output history are summed; paths
+    with different outputs remain separate even if their decoder states merge.
+
+    This is useful for text-posterior bookkeeping, but can grow exponentially
+    in the number of distinct outputs. It is not a substitute for a pruned
+    decoder or a complete Naibbe transition model.
+    """
+    by_source: dict[Hashable, list[tuple[Hashable, float]]] = {}
+    for (state, output), log_mass in masses.items():
+        by_source.setdefault(state, []).append((output, log_mass))
+
+    incoming: dict[tuple[Hashable, tuple[Hashable, ...]], list[float]] = {}
+    for source, destination, emitted, log_weight in transitions:
+        if math.isnan(log_weight):
+            raise ValueError("transition log weight must not be NaN")
+        for output, log_mass in by_source.get(source, ()):
+            key = (destination, output + (emitted,))
+            incoming.setdefault(key, []).append(log_mass + log_weight)
+    return merge_log_masses(incoming)
