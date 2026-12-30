@@ -658,5 +658,70 @@ class ForwardSemiringTests(unittest.TestCase):
         )
 
 
+    def test_pinned_naibbe_catalog_rejection_partition_matches_78_card_oracle(self):
+        # Exercise the production catalog builder against an independent
+        # physical-card oracle for every plaintext letter pair.
+        import csv
+        from collections import defaultdict
+        from naibbe_stateful_inverse import DEFAULT_DECK, build_catalog
+
+        mapping_path = ROOT / "references" / "naibbe_tables.csv"
+        with mapping_path.open(encoding="utf-8-sig", newline="") as handle:
+            glyph_map = {row["code"]: row["glyphs"] for row in csv.DictReader(handle)}
+
+        unigrams, accepted, rejected, unigram_glyphs, bigram_catalog = build_catalog(glyph_map)
+        tables = tuple(DEFAULT_DECK)
+        letters = sorted({letter for _, letter in
+                          (code.split("_", 2)[1:] for code in glyph_map
+                           if code.startswith("prefix_"))})
+        total_cards = sum(DEFAULT_DECK.values())
+        physical_cards = tuple(
+            table for table, count in DEFAULT_DECK.items()
+            for _ in range(count)
+        )
+        self.assertEqual(total_cards, 78)
+        self.assertEqual(len(physical_cards), 78)
+
+        for first_letter in letters:
+            for second_letter in letters:
+                plaintext_pair = first_letter + second_letter
+                independent_rejected = set()
+                for first_table in tables:
+                    for second_table in tables:
+                        glyph = (
+                            glyph_map[f"prefix_{first_table}_{first_letter}"] +
+                            glyph_map[f"suffix_{second_table}_{second_letter}"]
+                        )
+                        if (glyph in unigram_glyphs or
+                                len(bigram_catalog[glyph]) != 1):
+                            independent_rejected.add((first_table, second_table))
+
+                self.assertEqual(rejected[plaintext_pair], independent_rejected)
+
+                physical_reject = 0
+                physical_total = 0
+                for i, first_table in enumerate(physical_cards):
+                    for j, second_table in enumerate(physical_cards):
+                        if i == j:
+                            continue
+                        physical_total += 1
+                        if (first_table, second_table) in independent_rejected:
+                            physical_reject += 1
+
+                class_reject = 0
+                for first_table, first_count in DEFAULT_DECK.items():
+                    for second_table, second_count in DEFAULT_DECK.items():
+                        multiplicity = first_count * (
+                            second_count - (1 if first_table == second_table else 0)
+                        )
+                        if (first_table, second_table) in rejected[plaintext_pair]:
+                            class_reject += multiplicity
+
+                self.assertEqual(physical_total, 78 * 77)
+                self.assertEqual(physical_reject, class_reject)
+                self.assertGreaterEqual(physical_reject, 0)
+                self.assertLessEqual(physical_reject, physical_total)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
