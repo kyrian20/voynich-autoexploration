@@ -398,6 +398,20 @@ class ForwardSemiringTests(unittest.TestCase):
                 first in tables and second in tables
                 for first, second in rejected_classes
             ))
+            # Compare rejected probability mass under physical identities
+            # and class-count multiplicities for every plaintext pair.
+            physical_rejected = sum(
+                multiplicity
+                for (first, second), multiplicity in physical.items()
+                if (first, second) in rejected_classes
+            )
+            grouped_rejected = sum(
+                multiplicity
+                for (first, second), multiplicity in grouped.items()
+                if (first, second) in rejected_classes
+            )
+            self.assertEqual(physical_rejected, grouped_rejected)
+            self.assertGreaterEqual(physical_rejected, 0)
 
 
 if __name__ == "__main__":
