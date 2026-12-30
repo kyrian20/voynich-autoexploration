@@ -350,9 +350,13 @@ class ForwardSemiringTests(unittest.TestCase):
                                 (first_table, first_letter, second_table, second_letter)
                             )
 
+        letters = sorted({
+            code.rsplit("_", 1)[1] for code in glyph_map
+            if code.startswith("prefix_")
+        })
         rejected = {}
-        for first_letter in "abcdefghijklmnopqrstuvwxyz":
-            for second_letter in "abcdefghijklmnopqrstuvwxyz":
+        for first_letter in letters:
+            for second_letter in letters:
                 bad = set()
                 for first_table in tables:
                     for second_table in tables:
