@@ -305,7 +305,7 @@ def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
 def _dedupe_paths(paths, keys):
     best = {}
     for path in paths:
-        identity = (path.state, path.last)
+        identity = (path.state, path.last, path.last_chunk_length)
         previous = best.get(identity)
         if previous is None or path.score > previous.score:
             best[identity] = path
