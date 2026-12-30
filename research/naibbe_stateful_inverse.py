@@ -36,7 +36,7 @@ def respacing_chunk_logprob(chunk_length: int, terminal: bool = False) -> float:
     if chunk_length == 1:
         return score_chunk_lengths((1, 1))
     if chunk_length == 2 and not terminal:
-        return score_chunk_lengths((2, 1)) - math.log(RESPACING_UNIGRAM_PROB)
+        return score_chunk_lengths((2,))
     raise ValueError("chunks must be one or two letters; terminal bigrams are invalid")
 
 
