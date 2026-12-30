@@ -245,3 +245,59 @@ class StatefulInverseTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+    def test_beam_search_matches_independent_exhaustive_retry_enumeration(self):
+        # Independent recursive oracle: enumerate every ordered rejected-pair
+        # sequence, without using the production frontier/pruning helpers.
+        initial = {"A": 2, "B": 2, "C": 1}
+        accepted = ("B", "A")
+        rejected = (("A", "B"), ("C", "A"), ("B", "C"))
+        retry_cap = 3
+
+        def oracle(state, retries, score, output):
+            # Local draw implementation, intentionally separate from draw().
+            def one_draw(current, table):
+                current = dict(initial) if sum(current.values()) == 0 else dict(current)
+                total = sum(current.values())
+                if current.get(table, 0) == 0:
+                    return None
+                probability = current[table] / total
+                current[table] -= 1
+                return current, math.log(probability)
+
+            def pair_draw(current, pair):
+                first = one_draw(current, pair[0])
+                if first is None:
+                    return None
+                second = one_draw(first[0], pair[1])
+                if second is None:
+                    return None
+                return second[0], first[1] + second[1]
+
+            success = pair_draw(state, accepted)
+            if success is not None:
+                output.append((success[0], score + success[1], retries))
+            if retries == retry_cap:
+                return
+            for pair in rejected:
+                failed = pair_draw(state, pair)
+                if failed is not None:
+                    oracle(failed[0], retries + 1, score + failed[1], output)
+
+        expected = []
+        oracle(initial, 0, 0.0, expected)
+        actual = bigram_paths(
+            initial, accepted, rejected, initial=initial,
+            retry_cap=retry_cap, beam_width=100000,
+        )
+        expected_best = sorted(expected, key=lambda item: item[1], reverse=True)
+        self.assertEqual(len(actual), len(expected_best))
+        self.assertEqual(
+            [(state, retries) for state, _, retries in actual],
+            [(state, retries) for state, _, retries in expected_best],
+        )
+        for actual_item, expected_item in zip(actual, expected_best):
+            self.assertEqual(actual_item[0], expected_item[0])
+            self.assertEqual(actual_item[2], expected_item[2])
+            self.assertAlmostEqual(actual_item[1], expected_item[1], places=12)
