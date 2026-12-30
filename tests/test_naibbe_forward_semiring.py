@@ -541,7 +541,7 @@ class ForwardSemiringTests(unittest.TestCase):
         # Distinct texts may share the same future decoder state. Their
         # state mass can be combined for reachability, but not assigned to
         # either text: retain a separate output-conditioned mass.
-        from naibbe_forward_semiring import forward_layer_with_outputs
+        from naibbe_forward_semiring import forward_layer, forward_layer_with_outputs
 
         start = {("deck0", ()): 0.0}
         first = forward_layer_with_outputs(
@@ -628,8 +628,6 @@ class ForwardSemiringTests(unittest.TestCase):
         for state, output, mass in paths:
             oracle[(state, output)] += mass
 
-        actual = {key: math.exp(value) for key, value in
-                  {("s", ()): 0.0}.items()}
         frontier = {("s", ()): 0.0}
         for layer in layers:
             frontier = forward_layer_with_outputs(
@@ -647,6 +645,17 @@ class ForwardSemiringTests(unittest.TestCase):
         # forward mass at the terminal state.
         self.assertAlmostEqual(sum(actual.values()), 1.0, places=14)
         self.assertAlmostEqual(sum(oracle.values()), 1.0, places=14)
+
+        state_only = {"s": 0.0}
+        for layer in layers:
+            state_only = forward_layer(
+                state_only,
+                tuple((src, dst, math.log(weight))
+                      for src, dst, _symbol, weight in layer),
+            )
+        self.assertAlmostEqual(
+            sum(actual.values()), math.exp(state_only["t"]), places=14
+        )
 
 
 if __name__ == "__main__":
