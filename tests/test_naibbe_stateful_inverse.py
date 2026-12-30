@@ -34,6 +34,16 @@ class StatefulInverseTests(unittest.TestCase):
         self.assertEqual(post, {"A": 1, "B": 0})
         self.assertAlmostEqual(score, math.log(0.5))
 
+    def test_impossible_rejected_card_pairs_are_skipped(self):
+        initial = {"A": 1, "B": 1}
+        state = {"A": 0, "B": 1}
+        paths = bigram_paths(
+            state, ("B", "A"), [("A", "A"), ("A", "B")],
+            initial=initial, retry_cap=1, beam_width=8,
+        )
+        self.assertTrue(paths)
+        self.assertTrue(all(score <= 0 for _, score, _ in paths))
+
     def test_retry_cap_zero_has_only_direct_success(self):
         initial = {"A": 1, "B": 1}
         paths = bigram_paths(
