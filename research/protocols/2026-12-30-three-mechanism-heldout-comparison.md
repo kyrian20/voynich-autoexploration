@@ -151,3 +151,14 @@ Incluso un ganador predictivo no descifra el manuscrito. Para afirmar traducció
 - El pipeline no ha ejecutado este protocolo.
 
 **Estado final:** propuesta falsable y bloqueada para ejecución científica hasta resolver los puntos anteriores. Ningún resultado se ha añadido al registro EXP y no se afirma ningún avance de desciframiento.
+
+
+## 10. Evidencia externa nueva revisada el 30-12-2026: control ZERO1
+
+Se revisó la versión fechada 26-12-2026 de *What does the text of the Voynich Manuscript resemble?* (Project ZERO1; ZL3b, 206 páginas, 34.859 palabras). El informe afirma que su generador de manuscrito reproduce muchas estadísticas de superficie, pero conserva diferencias en la dependencia de orden entre palabras: la dependencia total real se estima en 1,22 nats por par de palabras frecuentes; el modelo final reporta 1,14 en total, 0,62 en la parte de unión de glifos y 0,51 más allá de esa unión, frente a 0,53 real para esta última parte. El Naibbe simulado en el mismo estudio reproduce solo el 19% de la dependencia de orden medida en Voynich, y el modelo latino el 6%. El propio estudio indica que la búsqueda con texto latino y Naibbe llegó a rangos comparables en algunas métricas superficiales, pero no en dependencia de orden.
+
+**Implicación para este protocolo:** la pérdida predictiva debe descomponerse adicionalmente, sin cambiar el endpoint primario, en (a) información explicada por glifos de unión y (b) información residual de contexto léxico previo. Se debe informar la diferencia por separado para cada brazo. Esto es un diagnóstico preespecificado inspirado en un benchmark externo, no una prueba independiente del manuscrito ni una lectura semántica. No se importan las tablas de palabras de ZERO1 ni sus parámetros ajustados al manuscrito.
+
+**Riesgo de comparabilidad:** ZERO1 usa párrafos, conteos de glifos compuestos y clasificadores AUC con una configuración propia; sus valores no se deben mezclar numéricamente con log-loss por glifo de este protocolo. Además, su propia publicación documenta filtraciones históricas en etapas anteriores de su búsqueda y que las tablas de formas de palabra se ajustaron al manuscrito. Se toma como fuente de hipótesis y benchmark metodológico, no como réplica independiente.
+
+Fuente pública: Project ZERO1, versión 26-12-2026, https://project-zero1.com/voynich/paper_en.html (consultada 30-12-2026). No se asigna EXP y no se ejecutó análisis nuevo del corpus en esta actualización.
