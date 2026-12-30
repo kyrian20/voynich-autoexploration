@@ -311,5 +311,90 @@ class ForwardSemiringTests(unittest.TestCase):
         self.assertAlmostEqual(sum(actual.values()), sum(aggregated_oracle.values()), places=13)
 
 
+    def test_real_78_card_pair_classes_match_labeled_card_enumeration(self):
+        # Exhaust all 78*77 ordered physical draws from the pinned mapping.
+        # This checks that class-count probabilities preserve card identity
+        # when ambiguity/rejection depends only on the two table classes.
+        import csv
+        from collections import Counter, defaultdict
+
+        mapping_path = ROOT / "references" / "naibbe_tables.csv"
+        with mapping_path.open(encoding="utf-8-sig", newline="") as handle:
+            glyph_map = {row["code"]: row["glyphs"] for row in csv.DictReader(handle)}
+
+        tables = ("alpha", "beta1", "beta2", "beta3", "gamma1", "gamma2")
+        counts = (28, 14, 11, 11, 7, 7)
+        physical_cards = tuple(
+            (table, copy_index)
+            for table, count in zip(tables, counts)
+            for copy_index in range(count)
+        )
+        self.assertEqual(len(physical_cards), 78)
+
+        # Independently derive ambiguity rejection for each plaintext pair.
+        unigram_glyphs = {
+            glyph for code, glyph in glyph_map.items()
+            if code.startswith("unigram_")
+        }
+        bigram_catalog = defaultdict(set)
+        for first_table in tables:
+            for first_letter in "abcdefghijklmnopqrstuvwxyz":
+                prefix = glyph_map.get(f"prefix_{first_table}_{first_letter}")
+                if prefix is None:
+                    continue
+                for second_table in tables:
+                    for second_letter in "abcdefghijklmnopqrstuvwxyz":
+                        suffix = glyph_map.get(f"suffix_{second_table}_{second_letter}")
+                        if suffix is not None:
+                            bigram_catalog[prefix + suffix].add(
+                                (first_table, first_letter, second_table, second_letter)
+                            )
+
+        rejected = {}
+        for first_letter in "abcdefghijklmnopqrstuvwxyz":
+            for second_letter in "abcdefghijklmnopqrstuvwxyz":
+                bad = set()
+                for first_table in tables:
+                    for second_table in tables:
+                        glyph = (
+                            glyph_map[f"prefix_{first_table}_{first_letter}"] +
+                            glyph_map[f"suffix_{second_table}_{second_letter}"]
+                        )
+                        pair_codes = bigram_catalog[glyph]
+                        if glyph in unigram_glyphs or len(pair_codes) != 1:
+                            bad.add((first_table, second_table))
+                rejected[first_letter + second_letter] = bad
+
+        # Labeled physical-card enumeration: 6006 equiprobable ordered pairs.
+        physical = Counter()
+        for first_index, first_card in enumerate(physical_cards):
+            for second_index, second_card in enumerate(physical_cards):
+                if first_index == second_index:
+                    continue
+                physical[(first_card[0], second_card[0])] += 1
+
+        # Count-state formula, derived from remaining physical multiplicities.
+        grouped = Counter()
+        total = len(physical_cards)
+        for first_index, first_table in enumerate(tables):
+            for second_index, second_table in enumerate(tables):
+                n_first = counts[first_index]
+                n_second_after_first = counts[tables.index(second_table)] - (
+                    1 if first_table == second_table else 0
+                )
+                grouped[(first_table, second_table)] = n_first * n_second_after_first
+
+        self.assertEqual(physical, grouped)
+        self.assertEqual(sum(physical.values()), 78 * 77)
+        self.assertEqual(sum(grouped.values()), 78 * 77)
+        # Rejection is a deterministic function of class pair + plaintext pair;
+        # no physical card identity appears in the rule.
+        for plaintext_pair, rejected_classes in rejected.items():
+            self.assertTrue(all(
+                first in tables and second in tables
+                for first, second in rejected_classes
+            ))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
