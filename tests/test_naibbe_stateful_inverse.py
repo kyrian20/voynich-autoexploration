@@ -243,10 +243,6 @@ class StatefulInverseTests(unittest.TestCase):
         self.assertEqual(result.text, "")
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
-
     def test_beam_search_matches_independent_exhaustive_retry_enumeration(self):
         # Independent recursive oracle: enumerate every ordered rejected-pair
         # sequence, without using the production frontier/pruning helpers.
@@ -301,3 +297,8 @@ if __name__ == "__main__":
             self.assertEqual(actual_item[0], expected_item[0])
             self.assertEqual(actual_item[2], expected_item[2])
             self.assertAlmostEqual(actual_item[1], expected_item[1], places=12)
+
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
