@@ -97,5 +97,58 @@ class ForwardSemiringTests(unittest.TestCase):
         self.assertAlmostEqual(sum(actual.values()), 1.0, places=14)
 
 
+    def test_tiny_finite_deck_forward_matches_physical_draw_enumeration(self):
+        # A two-class deck with two physical cards: A and B. Draws are
+        # without replacement; exhaustion causes an immediate fresh shuffle.
+        # The state is the remaining class-count tuple (A, B).
+        initial = (1, 1)
+
+        def physical_draws(state):
+            current = initial if sum(state) == 0 else state
+            total = sum(current)
+            outcomes = []
+            for index, count in enumerate(current):
+                if count:
+                    post = list(current)
+                    post[index] -= 1
+                    outcomes.append((tuple(post), count / total))
+            return outcomes
+
+        def brute_force(state, depth):
+            if depth == 0:
+                return {state: 1.0}
+            result = {}
+            for post, probability in physical_draws(state):
+                for terminal, tail_probability in brute_force(post, depth - 1).items():
+                    result[terminal] = result.get(terminal, 0.0) + probability * tail_probability
+            return result
+
+        # Independently build the same one-draw transition graph for the
+        # forward routine, retaining each distinct count-state edge.
+        states = {initial}
+        layers = []
+        frontier = {initial}
+        for _ in range(4):
+            edges = []
+            next_states = set()
+            for state in frontier:
+                for post, probability in physical_draws(state):
+                    edges.append((state, post, math.log(probability)))
+                    next_states.add(post)
+            layers.append(tuple(edges))
+            frontier = next_states
+            states.update(frontier)
+
+        masses = {initial: 0.0}
+        for edges in layers:
+            masses = forward_layer(masses, edges)
+        actual = {state: math.exp(weight) for state, weight in masses.items()}
+        oracle = brute_force(initial, 4)
+        self.assertEqual(set(actual), set(oracle))
+        for state, probability in oracle.items():
+            self.assertAlmostEqual(actual[state], probability, places=14)
+        self.assertAlmostEqual(sum(actual.values()), 1.0, places=14)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
