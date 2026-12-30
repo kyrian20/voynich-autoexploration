@@ -283,17 +283,36 @@ class StatefulInverseTests(unittest.TestCase):
 
         expected = []
         oracle(initial, 0, 0.0, expected)
+        # bigram_paths is a Viterbi search: paths reaching the same remaining
+        # deck state at the same retry depth are future-equivalent. The
+        # production frontier keeps only the highest-scoring such path.
+        # Apply that mathematical equivalence to the independent exhaustive
+        # enumeration before comparing; raw path multiplicity is not output.
+        expected_best_by_state = {}
+        for state, score, retries in expected:
+            key = (tuple(state[name] for name in initial), retries)
+            previous = expected_best_by_state.get(key)
+            if previous is None or score > previous[1]:
+                expected_best_by_state[key] = (state, score, retries)
+        expected_best = sorted(
+            expected_best_by_state.values(), key=lambda item: item[1], reverse=True
+        )
         actual = bigram_paths(
             initial, accepted, rejected, initial=initial,
             retry_cap=retry_cap, beam_width=100000,
         )
-        expected_best = sorted(expected, key=lambda item: item[1], reverse=True)
         self.assertEqual(len(actual), len(expected_best))
-        self.assertEqual(
-            [(state, retries) for state, _, retries in actual],
-            [(state, retries) for state, _, retries in expected_best],
-        )
-        for actual_item, expected_item in zip(actual, expected_best):
+        actual_by_state = {
+            (tuple(state[name] for name in initial), retries): (state, score, retries)
+            for state, score, retries in actual
+        }
+        expected_by_state = {
+            (tuple(state[name] for name in initial), retries): (state, score, retries)
+            for state, score, retries in expected_best
+        }
+        self.assertEqual(set(actual_by_state), set(expected_by_state))
+        for key, expected_item in expected_by_state.items():
+            actual_item = actual_by_state[key]
             self.assertEqual(actual_item[0], expected_item[0])
             self.assertEqual(actual_item[2], expected_item[2])
             self.assertAlmostEqual(actual_item[1], expected_item[1], places=12)
