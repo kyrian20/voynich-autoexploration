@@ -1,0 +1,61 @@
+import math
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "research"))
+from naibbe_forward_semiring import forward_layer, logsumexp, merge_log_masses
+
+
+class ForwardSemiringTests(unittest.TestCase):
+    def test_logsumexp_matches_direct_sum(self):
+        values = (math.log(0.2), math.log(0.3), math.log(0.5))
+        self.assertAlmostEqual(logsumexp(values), 0.0, places=14)
+
+    def test_logsumexp_handles_empty_and_negative_infinity(self):
+        self.assertEqual(logsumexp(()), -math.inf)
+        self.assertEqual(logsumexp((-math.inf, -math.inf)), -math.inf)
+
+    def test_logsumexp_is_stable_for_extreme_values(self):
+        value = logsumexp((1000.0, 1000.0))
+        self.assertAlmostEqual(value, 1000.0 + math.log(2.0), places=12)
+
+    def test_convergent_paths_are_summed_not_maxed(self):
+        result = forward_layer(
+            {"start": 0.0},
+            (("start", "joined", math.log(0.2)),
+             ("start", "joined", math.log(0.3))),
+        )
+        self.assertAlmostEqual(result["joined"], math.log(0.5), places=14)
+
+    def test_multiple_sources_merge_into_same_destination(self):
+        result = forward_layer(
+            {"left": math.log(0.2), "right": math.log(0.3)},
+            (("left", "end", math.log(0.5)),
+             ("right", "end", math.log(0.5))),
+        )
+        self.assertAlmostEqual(result["end"], math.log(0.25), places=14)
+
+    def test_missing_sources_are_ignored(self):
+        self.assertEqual(
+            forward_layer({"known": 0.0},
+                          (("missing", "end", 0.0),)),
+            {},
+        )
+
+    def test_nan_weights_are_rejected(self):
+        with self.assertRaises(ValueError):
+            logsumexp((0.0, math.nan))
+        with self.assertRaises(ValueError):
+            forward_layer({"s": 0.0}, (("s", "t", math.nan),))
+
+    def test_merge_log_masses_preserves_separate_states(self):
+        result = merge_log_masses({"a": (math.log(0.1), math.log(0.2)),
+                                   "b": (math.log(0.7),)})
+        self.assertAlmostEqual(math.exp(result["a"]), 0.3)
+        self.assertAlmostEqual(math.exp(result["b"]), 0.7)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
