@@ -1,8 +1,12 @@
 import math
+import sys
 import unittest
+from pathlib import Path
 
-from research.naibbe_stateful_inverse import respacing_chunk_logprob
-from research.naibbe_respacing_exact import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research"))
+
+from naibbe_stateful_inverse import respacing_chunk_logprob
+from naibbe_respacing_exact import (
     BIGRAM_PROBABILITY,
     UNIGRAM_PROBABILITY,
     score_chunk_lengths,
