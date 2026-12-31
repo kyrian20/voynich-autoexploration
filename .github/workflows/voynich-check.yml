@@ -27,6 +27,8 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_f04_eva_word_separators.py' -v
 
       - name: Validar inversor Naibbe v2 y prior de respaciado
+        run: |
+          python -m unittest tests.test_naibbe_respacing_inverse_score -v
         run: python -m unittest discover -s tests -p 'test_naibbe_stateful_inverse.py' -v
 
       - name: Instalar lector YAML para auditoría operativa
