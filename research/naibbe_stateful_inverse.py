@@ -31,12 +31,12 @@ MAX_SUCCESSFUL_REJECTIONS = MAX_BIGRAM_RETRIES - 1
 
 def respacing_chunk_logprob(chunk_length: int, terminal: bool = False) -> float:
     """Compatibility wrapper around the independently tested exact prior."""
-    if chunk_length == 1 and terminal:
-        return score_chunk_lengths((1,))
     if chunk_length == 1:
-        return score_chunk_lengths((1, 1))
+        # The final remaining singleton is forced by the forward encoder.
+        # Earlier singleton chunks are Bernoulli respacing decisions.
+        return 0.0 if terminal else math.log(RESPACING_UNIGRAM_PROB)
     if chunk_length == 2 and not terminal:
-        return score_chunk_lengths((2,))
+        return math.log(RESPACING_BIGRAM_PROB)
     raise ValueError("chunks must be one or two letters; terminal bigrams are invalid")
 
 
