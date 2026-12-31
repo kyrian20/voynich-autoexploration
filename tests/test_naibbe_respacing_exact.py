@@ -11,7 +11,11 @@ from research.naibbe_respacing_exact import (
 
 class ExactRespacingTests(unittest.TestCase):
     def test_terminal_singleton_is_forced(self):
-        self.assertAlmostEqual(segmentation_probability("abc", ("a", "bc")), 17 / 36)
+        # The first chunk is stochastic; only the final singleton is forced.
+        self.assertAlmostEqual(
+            segmentation_probability("abc", ("a", "bc")),
+            (17 / 36) * (19 / 36),
+        )
         self.assertAlmostEqual(segmentation_probability("abc", ("ab", "c")), 19 / 36)
 
     def test_terminal_bigram_is_stochastic(self):
