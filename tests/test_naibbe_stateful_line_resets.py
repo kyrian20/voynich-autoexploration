@@ -55,7 +55,8 @@ class PerLineDeckResetTests(unittest.TestCase):
             ["", self.glyph], self.mapping,
             initial=self.initial, beam_width=16,
         )
-        self.assertEqual(decoded[0], None)
+        self.assertIsNotNone(decoded[0])
+        self.assertEqual(decoded[0].text, "")
         self.assertIsNotNone(decoded[1])
         self.assertEqual(decoded[1].state, (1, 0, 0, 0, 0, 0))
 
