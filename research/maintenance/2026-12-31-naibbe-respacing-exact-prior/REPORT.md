@@ -16,11 +16,15 @@ check that total probability is 1 for every input length 0 through 24.
 The test suite also checks terminal-singleton and terminal-bigram cases,
 invalid chunk lengths, text/segmentation agreement, and the empty input.
 
+A focused GitHub Actions workflow was added to master at
+`7b1967bfadd890541842f6445202e9a0206d695b`. It runs the isolated test
+suite on relevant pull requests and can also be started manually.
+
 ## Reproducibility
 
 Run:
 ```sh
-python -m unittest tests.test_naibbe_respacing_exact -v
+python -m unittest discover -s tests -p "test_naibbe_respacing_exact.py" -v
 ```
 
 Source revision for the inverse under review:
@@ -29,9 +33,10 @@ Source revision for the inverse under review:
 
 ## Result and status
 
-Implementation and tests are committed to the research branch. Remote CI
-has not yet been checked for the final branch commit; no test is claimed
-as remotely passed until its Actions job completes.
+Implementation and tests are committed to the research branch. The
+workflow has been installed on master; the pull request must receive a
+synchronizing update before a pull-request run can be expected. No test
+is claimed as remotely passed until its Actions job completes.
 
 ## Limitations
 
