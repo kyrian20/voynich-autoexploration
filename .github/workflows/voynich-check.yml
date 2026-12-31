@@ -28,7 +28,7 @@ jobs:
 
       - name: Validar inversor Naibbe v2 y prior de respaciado
         run: |
-          python -m unittest tests.test_naibbe_respacing_inverse_score -v
+          python -m unittest discover -s tests -p 'test_naibbe_respacing_inverse_score.py' -v
           python -m unittest discover -s tests -p 'test_naibbe_stateful_inverse.py' -v
 
       - name: Instalar lector YAML para auditoría operativa
