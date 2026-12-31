@@ -20,4 +20,17 @@ jobs:
         with:
           python-version: "3.12"
       - name: Exhaustive respacing normalization tests
-        run: python -m unittest discover -s tests -p "test_naibbe_respacing_exact.py" -v
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p "test_naibbe_respacing_exact.py" -v 2>&1 | tee naibbe-respacing-tests.log
+          sha256sum research/naibbe_respacing_exact.py tests/test_naibbe_respacing_exact.py naibbe-respacing-tests.log > naibbe-respacing-SHA256SUMS.txt
+      - name: Preserve test evidence and SHA-256 manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: naibbe-respacing-exactness-${{ github.run_id }}
+          path: |
+            naibbe-respacing-tests.log
+            naibbe-respacing-SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 90
