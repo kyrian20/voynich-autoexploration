@@ -31,9 +31,8 @@ def segment_log_probability(chunks: Sequence[str]) -> float:
     score = 0.0
     for index, chunk in enumerate(chunks):
         forced_final_singleton = index == len(chunks) - 1 and len(chunk) == 1
-        if forced_final_singleton:
-            continue
-        score += math.log(UNIGRAM_PROB if len(chunk) == 1 else BIGRAM_PROB)
+        if not forced_final_singleton:
+            score += math.log(UNIGRAM_PROB if len(chunk) == 1 else BIGRAM_PROB)
     return score
 
 
@@ -45,10 +44,11 @@ def segmentations(text: str) -> Iterator[tuple[str, ...]]:
 
     def visit(offset: int, prefix: tuple[str, ...]):
         remaining = len(text) - offset
-        if remaining == 1:
+        if remaining == 0:
+            yield prefix
+        elif remaining == 1:
             yield prefix + (text[offset:],)  # forced singleton
-            return
-        if remaining >= 2:
+        else:
             yield from visit(offset + 1, prefix + (text[offset:offset + 1],))
             yield from visit(offset + 2, prefix + (text[offset:offset + 2],))
 
