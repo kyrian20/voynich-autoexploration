@@ -27,8 +27,11 @@ python -m unittest discover -s tests -p "test_naibbe_respacing_exact.py" -v
   remain after the first decision. The final-singleton path `ab | c`
   has probability 19/36 because only its last singleton is forced.
 - Corrected assertion committed as
-  `56874f488f7788599907b77e8188531f35102762`. A fresh PR run is required;
-  it has not yet been observed as complete.
+  `56874f488f7788599907b77e8188531f35102762`.
+- Corrected PR Actions run **52924173552** completed successfully:
+  job `exact-respacing`, all 7 tests passed (0.908 s). No artifacts
+  were configured or published. The separate Voynich Check for the
+  same PR commit is run 52924173608; it was still running at last check.
 
 ## Limitations
 
