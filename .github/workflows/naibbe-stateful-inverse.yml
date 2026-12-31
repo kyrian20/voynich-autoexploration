@@ -8,6 +8,7 @@ on:
       - "research/vendor/naibbe-v2-5145f526.py"
       - "research/vendor/naibbe-tables-5145f526.csv"
       - "tests/test_naibbe_stateful_inverse.py"
+      - "tests/test_naibbe_stateful_line_resets.py"
       - ".github/workflows/naibbe-stateful-inverse.yml"
 permissions:
   contents: read
@@ -24,9 +25,11 @@ jobs:
         run: python -m unittest discover -s tests -p "test_naibbe_stateful_inverse.py" -v
       - name: Run deck primitive regression tests
         run: python -m unittest discover -s tests -p "test_naibbe_stateful_deck.py" -v
+      - name: Verify per-line deck reset regression
+        run: python -m unittest discover -s tests -p "test_naibbe_stateful_line_resets.py" -v
       - name: Verify pinned source and mapping hashes
         run: |
-          sha256sum research/vendor/naibbe-v2-5145f526.py research/vendor/naibbe-tables-5145f526.csv research/naibbe_stateful_inverse.py tests/test_naibbe_stateful_inverse.py > naibbe-stateful-inverse-hashes.txt
+          sha256sum research/vendor/naibbe-v2-5145f526.py research/vendor/naibbe-tables-5145f526.csv research/naibbe_stateful_inverse.py tests/test_naibbe_stateful_inverse.py tests/test_naibbe_stateful_line_resets.py > naibbe-stateful-inverse-hashes.txt
           cat naibbe-stateful-inverse-hashes.txt
       - uses: actions/upload-artifact@v4
         with:
