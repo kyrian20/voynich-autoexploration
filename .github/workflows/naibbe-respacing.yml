@@ -6,10 +6,6 @@ on:
       - "research/naibbe_respacing_exact.py"
       - "tests/test_naibbe_respacing_exact.py"
       - ".github/workflows/naibbe-respacing.yml"
-  push:
-    branches: [master]
-    paths:
-      - ".github/workflows/naibbe-respacing.yml"
   workflow_dispatch:
 
 permissions:
