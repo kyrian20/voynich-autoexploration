@@ -5,22 +5,33 @@ Added an isolated respacing prior and exhaustive tests on branch
 
 The pinned forward uses `RESPACING=17`: each stochastic one-letter
 chunk has probability 17/36, each two-letter chunk 19/36, and a final
-single remaining character is emitted deterministically. The tests
-enumerate all segmentations for lengths 0–24 and require total mass 1.
+single remaining character is emitted deterministically. Every earlier
+chunk remains a stochastic decision. The exhaustive test enumerates all
+segmentations for lengths 0–24 and requires total mass 1.
 
 Reproduce with:
 ```sh
 python -m unittest discover -s tests -p "test_naibbe_respacing_exact.py" -v
 ```
 
-The focused Actions workflow is on master and runs for relevant PRs or
-manual dispatch. The first workflow run on master failed because the
-test module was not present on master yet (0 tests discovered, exit 5).
-That run is preserved as a configuration failure, not a scientific
-negative. This PR is based on the subsequent workflow-only master
-revision so the pull-request job can execute against the test files.
+## CI history
 
-Limitations:
+- Master push run 52923933666 failed because the workflow was initially
+  triggered on master before the test file existed there: 0 tests ran,
+  exit code 5. This is a workflow configuration failure, not a scientific
+  negative. The workflow was changed to pull-request/manual triggers.
+- PR run 52924050501 ran all seven tests. Six passed; one failed because
+  the test incorrectly assigned probability 17/36 to the entire path
+  `a | bc`. The correct path probability is
+  `(17/36) × (19/36)`: both chunks are stochastic because two letters
+  remain after the first decision. The final-singleton path `ab | c`
+  has probability 19/36 because only its last singleton is forced.
+- Corrected assertion committed as
+  `56874f488f7788599907b77e8188531f35102762`. A fresh PR run is required;
+  it has not yet been observed as complete.
+
+## Limitations
+
 - This component is not integrated into `decode_stream` or
   `bigram_paths`.
 - The current inverse still uses `retry_cap=4`, not the forward's
@@ -45,8 +56,9 @@ prior; deck/ambiguity behavior remains explicitly outside its scope.
 exact or improves Voynich decoding.
 
 **Negative-result scope:** The initial master push CI failure means only
-that zero tests were present on that commit; it says nothing about the
-algorithm. The workflow was narrowed to PR/manual triggers.
+that zero tests were present on that commit. The first PR run exposed an
+incorrect test expectation, not a code defect in the probability formula.
+Both failures are retained and scoped narrowly.
 
 **Control behavior:** Total segmentation probability must equal 1 for
 each length 0–24; exact enumeration is the control.
