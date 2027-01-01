@@ -273,3 +273,39 @@ def _dedupe_paths(paths, keys):
         if previous is None or path.score > previous.score:
             best[identity] = path
     return list(best.values())
+
+
+def decode_lines(
+    ciphertext_lines: Iterable[str],
+    glyph_map: dict[str, str],
+    language_logprob: Callable[[str, str], float] | None = None,
+    initial: dict[str, int] = DEFAULT_DECK,
+    retry_cap: int = 4,
+    beam_width: int = 128,
+) -> list[Path | None]:
+    """Decode each ciphertext line with a fresh deck state.
+
+    The pinned forward encoder calls encrypt_naibbe once for each non-empty
+    input line; encrypt_naibbe creates a new shuffled deck on every call.
+    Therefore line boundaries are part of the channel and MUST NOT be erased
+    before decoding. Empty input lines are preserved as None. This wrapper
+    deliberately leaves the within-line search approximation unchanged:
+    retry_cap and beam_width remain bounded controls, not an exact model of
+    MAX_BIGRAM_RETRIES=10000.
+    """
+    results: list[Path | None] = []
+    for line in ciphertext_lines:
+        if not line.strip():
+            results.append(None)
+            continue
+        results.append(
+            decode_stream(
+                line,
+                glyph_map,
+                language_logprob=language_logprob,
+                initial=initial,
+                retry_cap=retry_cap,
+                beam_width=beam_width,
+            )
+        )
+    return results
