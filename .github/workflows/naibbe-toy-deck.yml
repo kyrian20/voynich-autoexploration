@@ -1,0 +1,32 @@
+name: Naibbe toy-deck exact oracle
+
+on:
+  pull_request:
+    paths:
+      - "research/naibbe_toy_deck_exact.py"
+      - "tests/test_naibbe_toy_deck_exact.py"
+      - ".github/workflows/naibbe-toy-deck.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  toy-deck-exact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Exhaustive toy-deck probability tests
+        run: |
+          mkdir -p results
+          python -m unittest discover -s tests -p "test_naibbe_toy_deck_exact.py" -v 2>&1 | tee results/naibbe-toy-deck-tests.txt
+      - name: Upload reproducible test log
+        uses: actions/upload-artifact@v4
+        with:
+          name: naibbe-toy-deck-tests-${{ github.run_id }}
+          path: results/naibbe-toy-deck-tests.txt
+          if-no-files-found: error
+          retention-days: 90
