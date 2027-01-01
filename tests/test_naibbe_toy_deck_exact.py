@@ -52,7 +52,7 @@ class ExactToyDeckTests(unittest.TestCase):
             {pair for pair, _state in outcomes},
             {(0, 0), (0, 1)},
         )
-        self.assertAlmostEqual(outcomes[((0, 0), (0, 0))], 0.5)
+        self.assertAlmostEqual(outcomes[((0, 0), (0, 1))], 0.5)
         self.assertAlmostEqual(outcomes[((0, 1), (1, 0))], 0.5)
 
     def test_retries_sum_over_histories_not_only_best_path(self):
