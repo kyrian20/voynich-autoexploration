@@ -65,17 +65,22 @@ class ForwardInverseIntegration(unittest.TestCase):
     def test_pinned_forward_rejects_once_then_inverse_recovers_letters(self):
         # Select a real pinned bigram whose glyph cannot also be split into
         # two unigram glyphs, so this test isolates the retry path.
-        glyph, candidate = next(
-            (glyph, item) for glyph, item in self.accepted.items()
-            if item.first_letter == "a"
-            and item.second_letter == "b"
-            and not any(
-                glyph[:i] in self.unigram_glyphs
-                and glyph[i:] in self.unigram_glyphs
-                for i in range(1, len(glyph))
-            )
-        )
-        rejected_pair = next(iter(self.rejected["ab"]))
+        eligible = []
+        for pair, rejected_pairs in self.rejected.items():
+            if not rejected_pairs:
+                continue
+            for candidate_glyph, item in self.accepted.items():
+                if item.first_letter != pair[0] or item.second_letter != pair[1]:
+                    continue
+                if any(
+                    candidate_glyph[:i] in self.unigram_glyphs
+                    and candidate_glyph[i:] in self.unigram_glyphs
+                    for i in range(1, len(candidate_glyph))
+                ):
+                    continue
+                eligible.append((pair, candidate_glyph, item, next(iter(rejected_pairs))))
+        self.assertTrue(eligible, "pinned catalogue must contain a pair with both rejected and accepted class paths")
+        plaintext, glyph, candidate, rejected_pair = eligible[0]
 
         # Construct a physical 78-card deck with the exact upstream class
         # multiplicities. The first pair is rejected; the second is accepted.
@@ -94,7 +99,7 @@ class ForwardInverseIntegration(unittest.TestCase):
         with patch.object(self.forward.random, "random", return_value=0.99), \
              patch.object(self.forward, "create_card_deck", return_value=deck.copy()):
             emitted = self.forward.encrypt_naibbe(
-                "ab", self.forward.naibbe_tables,
+                plaintext, self.forward.naibbe_tables,
                 self.forward.placeholder_to_glyph, use_78=True,
             )
 
@@ -106,7 +111,7 @@ class ForwardInverseIntegration(unittest.TestCase):
             initial=DEFAULT_DECK, retry_cap=1, beam_width=4096,
         )
         self.assertIsNotNone(decoded)
-        self.assertEqual(decoded.text, "ab")
+        self.assertEqual(decoded.text, plaintext)
         self.assertEqual(decoded.glyph_tokens, (glyph,))
 
 
