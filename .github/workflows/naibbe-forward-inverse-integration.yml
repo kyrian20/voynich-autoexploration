@@ -31,6 +31,7 @@ jobs:
           python-version: "3.12"
       - name: Run real pinned forward-to-inverse integration
         run: |
+          set -o pipefail
           mkdir -p artifacts
           python -m unittest discover -s tests -p "test_naibbe_forward_inverse_integration.py" -v 2>&1 | tee artifacts/naibbe-forward-inverse-integration.txt
       - name: Hash all integration inputs and output
