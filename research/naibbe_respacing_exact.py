@@ -25,42 +25,38 @@ def enumerate_segmentations(length: int) -> Iterator[tuple[tuple[int, ...], floa
     def visit(remaining: int, chunks: tuple[int, ...], probability: float):
         if remaining == 0:
             yield chunks, probability
-            return
-        if remaining == 1:
+        elif remaining == 1:
             yield chunks + (1,), probability
-            return
-        yield from visit(remaining - 1, chunks + (1,),
-                         probability * UNIGRAM_WEIGHT / TOTAL_WEIGHT)
-        yield from visit(remaining - 2, chunks + (2,),
-                         probability * BIGRAM_WEIGHT / TOTAL_WEIGHT)
+        else:
+            yield from visit(remaining - 1, chunks + (1,),
+                             probability * UNIGRAM_WEIGHT / TOTAL_WEIGHT)
+            yield from visit(remaining - 2, chunks + (2,),
+                             probability * BIGRAM_WEIGHT / TOTAL_WEIGHT)
 
     yield from visit(length, (), 1.0)
 
 
-def segmentation_log_probability(chunks: tuple[int, ...]) -> float:
-    """Return log probability for a segmentation, rejecting invalid paths."""
-    if not chunks or any(x not in (1, 2) for x in chunks):
+def segmentation_log_probability(chunks: tuple[int, ...], length: int) -> float:
+    """Return exact log probability; reject segmentations impossible at length."""
+    if type(length) is not int or length < 1:
+        raise ValueError("length must be a positive integer")
+    if not chunks or any(type(x) is not int or x not in (1, 2) for x in chunks):
         raise ValueError("chunks must be a non-empty sequence of 1s and 2s")
+
+    remaining = length
     score = 0.0
     for index, chunk in enumerate(chunks):
-        if index == len(chunks) - 1 and chunk == 1:
-            # The final singleton is forced only when one character remains;
-            # this condition is checked by the length recurrence below.
-            continue
-        score += log((UNIGRAM_WEIGHT if chunk == 1 else BIGRAM_WEIGHT)
-                     / TOTAL_WEIGHT)
-    return score
-
-
-def valid_for_length(chunks: tuple[int, ...], length: int) -> bool:
-    """Check that the final singleton rule is respected for this length."""
-    if not chunks or any(x not in (1, 2) for x in chunks):
-        return False
-    remaining = length
-    for chunk in chunks:
         if remaining == 1:
-            return chunk == 1 and sum(chunks[chunks.index(chunk):]) == 1
+            if chunk != 1 or index != len(chunks) - 1:
+                raise ValueError("only a forced final singleton may remain")
+            remaining = 0
+            continue
         if chunk > remaining:
-            return False
+            raise ValueError("chunk exceeds remaining plaintext")
+        weight = UNIGRAM_WEIGHT if chunk == 1 else BIGRAM_WEIGHT
+        score += log(weight / TOTAL_WEIGHT)
         remaining -= chunk
-    return remaining == 0
+
+    if remaining != 0:
+        raise ValueError("segmentation does not consume plaintext")
+    return score
