@@ -10,6 +10,43 @@ from research.naibbe_toy_deck_exact import (
 )
 
 
+def brute_physical_order_oracle(deck, state, pair_to_glyph, rejected, max_attempts):
+    """Independent oracle: enumerate unique shuffled class-orderings at each draw."""
+    emitted = {}
+
+    def add(key, probability):
+        emitted[key] = emitted.get(key, 0.0) + probability
+
+    def draw_one(current, probability, continuation):
+        # A fresh physical deck is shuffled only when the previous one is empty.
+        available = deck if sum(current) == 0 else current
+        cards = tuple(cls for cls, count in enumerate(available) for _ in range(count))
+        orders = sorted(set(itertools.permutations(cards)))
+        for order in orders:
+            cls = order[0]
+            after = list(available)
+            after[cls] -= 1
+            continuation(cls, tuple(after), probability / len(orders))
+
+    def draw_pair(current, probability, continuation):
+        def after_first(first, state1, p1):
+            draw_one(state1, p1, lambda second, state2, p2:
+                     continuation((first, second), state2, p2))
+        draw_one(current, probability, after_first)
+
+    def retry(current, attempt, probability):
+        def got_pair(pair, after, p):
+            glyph = pair_to_glyph[pair]
+            if pair not in rejected or attempt == max_attempts:
+                add((glyph, after), p)
+            else:
+                retry(after, attempt + 1, p)
+        draw_pair(current, probability, got_pair)
+
+    retry(state, 1, 1.0)
+    return emitted
+
+
 class ExactToyDeckTests(unittest.TestCase):
     def setUp(self):
         self.deck = (1, 1)
@@ -73,6 +110,26 @@ class ExactToyDeckTests(unittest.TestCase):
             emission_distribution((1, 1), self.deck, self.pair_to_glyph,
                                   frozenset(), 0)
 
+    def test_dp_matches_independent_physical_order_enumeration_exhaustively(self):
+        # Exhaust every remaining-count state, every rejected-pair subset,
+        # and retry caps 1..3 for the two-card physical toy deck.
+        pairs = tuple(itertools.product(range(2), repeat=2))
+        for state in itertools.product(range(2), repeat=2):
+            for mask in range(1 << len(pairs)):
+                rejected = frozenset(pair for bit, pair in enumerate(pairs)
+                                     if mask & (1 << bit))
+                for attempts in (1, 2, 3):
+                    expected = brute_physical_order_oracle(
+                        self.deck, state, self.pair_to_glyph, rejected, attempts
+                    )
+                    actual = emission_distribution(
+                        state, self.deck, self.pair_to_glyph, rejected, attempts
+                    )
+                    self.assertEqual(set(actual), set(expected))
+                    for key in expected:
+                        self.assertAlmostEqual(actual[key], expected[key], places=14,
+                                               msg=(state, rejected, attempts, key))
+                    self.assertAlmostEqual(sum(actual.values()), 1.0, places=14)
 
 if __name__ == "__main__":
     unittest.main()
