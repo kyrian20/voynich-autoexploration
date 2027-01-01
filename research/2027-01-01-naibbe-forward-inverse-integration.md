@@ -1,7 +1,7 @@
 # Naibbe v2 pinned forward-to-inverse integration check
 
 Date: 2027-01-01
-Status: implementation committed; Actions validation pending at authoring.
+Status: initial Actions run exposed a fixture-selection failure and a workflow pipe-status bug; both corrected in subsequent commits. The corrected rerun is pending.
 Branch: `research/naibbe-forward-inverse-smoke-20270101`
 Base: PR #336 head `3def5f02ea3cb883dc94b263a1f439c20c4775d7`
 Forward source: `greshko/naibbe-cipher@5145f526b52741a6dca14201147f687e62c7162e`
@@ -31,6 +31,10 @@ A passing Actions test demonstrates one real forward-to-inverse round trip throu
 - It does not prove exact posterior inference; the inverse remains beam-pruned Viterbi.
 - It does not test recovery of original plaintext word spaces, which the forward removes.
 - It is not a Voynich decipherment and makes no claim that Naibbe generated the manuscript.
+
+## Failed first run and correction
+
+The first CI execution exposed that the initially selected plaintext pair `ab` has no rejected class pair in the pinned catalogue, so the test raised `StopIteration` before reaching the encoder. It also exposed that the workflow piped unittest output through `tee` without enabling `pipefail`; GitHub Actions therefore reported a green job despite the test failure. Both findings are retained. The fixture now selects a plaintext pair dynamically from the pinned catalogue that has at least one rejected class path and one uniquely decodable accepted path, and the workflow enables `set -o pipefail` so a failing test fails the job.
 
 ## Reproducibility
 
