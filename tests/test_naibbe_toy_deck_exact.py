@@ -174,3 +174,80 @@ class DeckMultiplicityTests(unittest.TestCase):
     def test_balanced_four_card_deck_matches_physical_orders(self):
         # Two copies of each class; includes more than one within-deck draw per pair.
         self._check_deck((2, 2))
+
+
+class PinnedNaibbeCatalogTests(unittest.TestCase):
+    """Independent checks against the pinned 5145f526 78-card glyph catalogue."""
+
+    def test_real_catalogue_rejection_partition_and_class_signatures(self):
+        import csv
+        from pathlib import Path
+
+        source = Path("research/vendor/naibbe-tables-5145f526.csv")
+        with source.open(encoding="utf-8-sig", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+
+        tables = ("alpha", "beta1", "beta2", "beta3", "gamma1", "gamma2")
+        alphabet = tuple(sorted({
+            row["code"].rsplit("_", 1)[1]
+            for row in rows if row["code"].startswith("prefix_")
+        }))
+        glyph = {row["code"]: row["glyphs"] for row in rows}
+        unigrams = {
+            value for code, value in glyph.items()
+            if code.startswith("unigram_")
+        }
+        prefixes = {
+            (table, letter): glyph[f"prefix_{table}_{letter}"]
+            for table in tables for letter in alphabet
+        }
+        suffixes = {
+            (table, letter): glyph[f"suffix_{table}_{letter}"]
+            for table in tables for letter in alphabet
+        }
+
+        # This reproduces the upstream ambiguity predicate from the pinned
+        # table data, without importing the production inverse implementation.
+        bigram_catalog = {}
+        for (t1, a), p in prefixes.items():
+            for (t2, b), s in suffixes.items():
+                bigram_catalog.setdefault(p + s, set()).add((t1, a, t2, b))
+
+        partition = {"accepted": 0, "unigram": 0, "ambiguous": 0, "both": 0}
+        signatures = set()
+        for t1 in tables:
+            for t2 in tables:
+                signature = []
+                for a in alphabet:
+                    for b in alphabet:
+                        combined = prefixes[(t1, a)] + suffixes[(t2, b)]
+                        is_unigram = combined in unigrams
+                        is_ambiguous = len(bigram_catalog[combined]) != 1
+                        if is_unigram and is_ambiguous:
+                            category = "both"
+                        elif is_unigram:
+                            category = "unigram"
+                        elif is_ambiguous:
+                            category = "ambiguous"
+                        else:
+                            category = "accepted"
+                        partition[category] += 1
+                        signature.append((combined, category,
+                                          len(bigram_catalog[combined])))
+                signatures.add(tuple(signature))
+
+        self.assertEqual(len(rows), 414)
+        self.assertEqual(len(alphabet), 23)  # J/K/W are normalized upstream.
+        self.assertEqual(len(unigrams), 137)
+        self.assertEqual(len(prefixes), 138)
+        self.assertEqual(len(suffixes), 138)
+        self.assertEqual(partition, {
+            "accepted": 18711,
+            "unigram": 119,
+            "ambiguous": 202,
+            "both": 12,
+        })
+        self.assertEqual(sum(partition.values()), 6 * 6 * 23 * 23)
+        # All 36 ordered table-class pairs have distinct full response
+        # signatures; no two ordered class pairs can be merged losslessly.
+        self.assertEqual(len(signatures), 36)
