@@ -133,3 +133,44 @@ class ExactToyDeckTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DeckMultiplicityTests(unittest.TestCase):
+    """Check that count-state DP matches physical-card permutations beyond 1+1."""
+
+    def _check_deck(self, deck):
+        pair_to_glyph = {
+            (i, j): f"g{i}{j}"
+            for i in range(len(deck))
+            for j in range(len(deck))
+        }
+        pairs = tuple(pair_to_glyph)
+        state_ranges = [range(n + 1) for n in deck]
+        for state in itertools.product(*state_ranges):
+            for mask in range(1 << len(pairs)):
+                rejected = frozenset(
+                    pair for bit, pair in enumerate(pairs)
+                    if mask & (1 << bit)
+                )
+                for attempts in (1, 2, 3):
+                    expected = brute_physical_order_oracle(
+                        deck, state, pair_to_glyph, rejected, attempts
+                    )
+                    actual = emission_distribution(
+                        state, deck, pair_to_glyph, rejected, attempts
+                    )
+                    self.assertEqual(set(actual), set(expected))
+                    for key, probability in expected.items():
+                        self.assertAlmostEqual(
+                            actual[key], probability, places=13,
+                            msg=(deck, state, rejected, attempts, key),
+                        )
+                    self.assertAlmostEqual(sum(actual.values()), 1.0, places=13)
+
+    def test_nonuniform_three_card_deck_matches_physical_orders(self):
+        # Repeated physical cards in class 0; tests weighted without-replacement draws.
+        self._check_deck((2, 1))
+
+    def test_balanced_four_card_deck_matches_physical_orders(self):
+        # Two copies of each class; includes more than one within-deck draw per pair.
+        self._check_deck((2, 2))
