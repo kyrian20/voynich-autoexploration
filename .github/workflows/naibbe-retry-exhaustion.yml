@@ -1,0 +1,29 @@
+name: Naibbe exact 10000 retry exhaustion
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "research/naibbe_retry_exhaustion.py"
+      - "tests/test_naibbe_retry_exhaustion.py"
+      - ".github/workflows/naibbe-retry-exhaustion.yml"
+      - "research/vendor/naibbe-tables-5145f526.csv"
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests -p "test_naibbe_retry_exhaustion.py" -v
+      - run: python research/naibbe_retry_exhaustion.py --all-pairs --output naibbe-10000-retry-exhaustion.json
+      - run: sha256sum research/vendor/naibbe-tables-5145f526.csv research/naibbe_retry_exhaustion.py tests/test_naibbe_retry_exhaustion.py naibbe-10000-retry-exhaustion.json > naibbe-10000-retry-exhaustion-hashes.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: naibbe-10000-retry-exhaustion
+          path: |
+            naibbe-10000-retry-exhaustion.json
+            naibbe-10000-retry-exhaustion-hashes.txt
