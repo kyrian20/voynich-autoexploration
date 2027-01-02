@@ -17,6 +17,25 @@ DEFAULT_DECK = {
     "beta3": 11, "gamma1": 7, "gamma2": 7,
 }
 TABLES = tuple(DEFAULT_DECK)
+RESPACING_UNIGRAM_PROB = 17 / 36
+RESPACING_BIGRAM_PROB = 19 / 36
+MAX_BIGRAM_RETRIES = 10_000
+# Upstream tries at most 10,000 total bigram attempts; after 9,999 rejects,
+# the 10,000th attempt is the final successful candidate (or fallback).
+MAX_SUCCESSFUL_REJECTIONS = MAX_BIGRAM_RETRIES - 1
+
+
+def respacing_chunk_logprob(chunk_length: int, terminal: bool = False) -> float:
+    """Log-probability of a Naibbe v2 respacing chunk.
+
+    A final one-letter remainder is forced by the forward encoder; all other
+    unigrams and all bigrams carry their actual respacing probabilities.
+    """
+    if chunk_length == 1:
+        return 0.0 if terminal else math.log(RESPACING_UNIGRAM_PROB)
+    if chunk_length == 2 and not terminal:
+        return math.log(RESPACING_BIGRAM_PROB)
+    raise ValueError("chunks must be one or two letters; terminal bigrams are invalid")
 
 
 def load_glyph_map(csv_path: str | Path) -> dict[str, str]:
@@ -51,6 +70,7 @@ class Path:
     text: str
     last: str
     glyph_tokens: tuple[str, ...] = ()
+    last_chunk_length: int = 0
 
 
 def build_catalog(glyph_map: dict[str, str]):
@@ -149,8 +169,13 @@ def _prune_frontier(frontier, width):
 def bigram_paths(state: dict[str, int], accepted_pair: tuple[str, str],
                  rejected_pairs: Iterable[tuple[str, str]],
                  initial: dict[str, int] = DEFAULT_DECK,
-                 retry_cap: int = 4, beam_width: int = 128):
+                 retry_cap: int = MAX_SUCCESSFUL_REJECTIONS, beam_width: int = 128):
     """Enumerate successful bigram paths after 0..retry_cap rejected attempts.
+
+    retry_cap counts rejected attempts, not total attempts. The pinned
+    upstream loop permits at most 10,000 total attempts, so its final
+    successful attempt can follow at most 9,999 rejections. The upstream
+    all-rejected fallback after 10,000 failures is not represented here.
 
     Each rejected attempt consumes two cards. The accepted attempt consumes
     two more cards. Draws reset the deck exactly between any two cards when
@@ -172,17 +197,26 @@ def bigram_paths(state: dict[str, int], accepted_pair: tuple[str, str],
     for retry_count in range(retry_cap + 1):
         next_frontier = []
         for current, score, _ in frontier:
-            final_state, final_score = draw_pair(
-                current, accepted_pair[0], accepted_pair[1], initial
-            )
-            completed.append((final_state, score + final_score, retry_count))
+            try:
+                final_state, final_score = draw_pair(
+                    current, accepted_pair[0], accepted_pair[1], initial
+                )
+            except ValueError:
+                # This class-pair is impossible from the remaining deck state.
+                final_state = None
+            if final_state is not None:
+                completed.append((final_state, score + final_score, retry_count))
 
             if retry_count == retry_cap:
                 continue
             for rejected_pair in rejected_pairs:
-                rejected_state, rejected_score = draw_pair(
-                    current, rejected_pair[0], rejected_pair[1], initial
-                )
+                try:
+                    rejected_state, rejected_score = draw_pair(
+                        current, rejected_pair[0], rejected_pair[1], initial
+                    )
+                except ValueError:
+                    # Do not assign probability to a card class that is absent.
+                    continue
                 next_frontier.append((
                     rejected_state, score + rejected_score, retry_count + 1
                 ))
@@ -196,7 +230,7 @@ def bigram_paths(state: dict[str, int], accepted_pair: tuple[str, str],
 def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
                   language_logprob: Callable[[str, str], float] | None = None,
                   initial: dict[str, int] = DEFAULT_DECK,
-                  retry_cap: int = 4, beam_width: int = 128):
+                  retry_cap: int = MAX_SUCCESSFUL_REJECTIONS, beam_width: int = 128):
     """Viterbi-decode a concatenated glyph stream (ciphertext spaces removed).
 
     Returns the best Path or None. Glyph-token boundaries are inferred jointly
@@ -229,14 +263,19 @@ def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
             for path in current_paths:
                 state = dict(zip(keys, path.state))
                 for candidate in unigrams.get(glyph, ()):
-                    post, deck_score = draw(state, candidate.table, initial)
-                    lp = path.score + deck_score + language_logprob(
-                        path.last, candidate.letter
-                    )
+                    try:
+                        post, deck_score = draw(state, candidate.table, initial)
+                    except ValueError:
+                        # An unavailable class is an impossible route, not a
+                        # fatal decoder error. Other candidate paths may survive.
+                        continue
+                    lp = (path.score + deck_score
+                          + respacing_chunk_logprob(1)
+                          + language_logprob(path.last, candidate.letter))
                     expanded.append(Path(
                         lp, tuple(post[key] for key in keys),
                         path.text + candidate.letter, candidate.letter,
-                        path.glyph_tokens + (glyph,)
+                        path.glyph_tokens + (glyph,), 1
                     ))
 
                 candidate = bigrams.get(glyph)
@@ -250,26 +289,72 @@ def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
                         second_lp = language_logprob(candidate.first_letter,
                                                      candidate.second_letter)
                         expanded.append(Path(
-                            path.score + deck_score + first_lp + second_lp,
+                            (path.score + deck_score
+                             + respacing_chunk_logprob(2)
+                             + first_lp + second_lp),
                             tuple(post[key] for key in keys),
                             path.text + candidate.first_letter + candidate.second_letter,
                             candidate.second_letter,
-                            path.glyph_tokens + (glyph,)
+                            path.glyph_tokens + (glyph,), 2
                         ))
+            terminal_offset = end == len(glyph_stream)
             paths_by_offset[end] = sorted(
-                _dedupe_paths(expanded, keys) ,
-                key=lambda item: item.score, reverse=True
+                _dedupe_paths(expanded, keys),
+                key=lambda item: (
+                    item.score - math.log(RESPACING_UNIGRAM_PROB)
+                    if terminal_offset and item.last_chunk_length == 1
+                    else item.score
+                ), reverse=True
             )[:beam_width]
 
     finals = paths_by_offset.get(len(glyph_stream), [])
-    return max(finals, key=lambda item: item.score) if finals else None
+    if not finals:
+        return None
+    best = max(
+        finals,
+        key=lambda item: (
+            item.score - math.log(RESPACING_UNIGRAM_PROB)
+            if item.last_chunk_length == 1 else item.score
+        )
+    )
+    if best.last_chunk_length == 1:
+        return Path(best.score - math.log(RESPACING_UNIGRAM_PROB),
+                    best.state, best.text, best.last, best.glyph_tokens,
+                    best.last_chunk_length)
+    return best
 
 
 def _dedupe_paths(paths, keys):
     best = {}
     for path in paths:
-        identity = (path.state, path.last)
+        identity = (path.state, path.last, path.last_chunk_length)
         previous = best.get(identity)
         if previous is None or path.score > previous.score:
             best[identity] = path
     return list(best.values())
+
+
+def decode_continuous_stream(glyph_stream: str, glyph_map: dict[str, str],
+                             language_logprob: Callable[[str, str], float] | None = None,
+                             initial: dict[str, int] = DEFAULT_DECK,
+                             retry_cap: int = MAX_SUCCESSFUL_REJECTIONS, beam_width: int = 128):
+    """Explicitly decode one continuous stream without line-boundary resets."""
+    return decode_stream(
+        glyph_stream, glyph_map, language_logprob, initial, retry_cap, beam_width
+    )
+
+
+def decode_lines(lines: Iterable[str], glyph_map: dict[str, str],
+                 language_logprob: Callable[[str, str], float] | None = None,
+                 initial: dict[str, int] = DEFAULT_DECK,
+                 retry_cap: int = MAX_SUCCESSFUL_REJECTIONS, beam_width: int = 128) -> list[Path | None]:
+    """Decode encoder-style lines independently, resetting the deck per line.
+
+    The pinned upstream file driver calls its encoder once per input line;
+    each call initializes a fresh deck. Do not concatenate lines before
+    decoding. Each returned Path has a line-local score and final deck state.
+    """
+    return [
+        decode_stream(line, glyph_map, language_logprob, initial, retry_cap, beam_width)
+        for line in lines
+    ]
