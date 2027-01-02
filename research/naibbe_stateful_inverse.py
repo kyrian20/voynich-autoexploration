@@ -172,17 +172,27 @@ def bigram_paths(state: dict[str, int], accepted_pair: tuple[str, str],
     for retry_count in range(retry_cap + 1):
         next_frontier = []
         for current, score, _ in frontier:
-            final_state, final_score = draw_pair(
-                current, accepted_pair[0], accepted_pair[1], initial
-            )
-            completed.append((final_state, score + final_score, retry_count))
+            try:
+                final_state, final_score = draw_pair(
+                    current, accepted_pair[0], accepted_pair[1], initial
+                )
+            except ValueError as exc:
+                if not str(exc).startswith("deck class unavailable:"):
+                    raise
+            else:
+                completed.append((final_state, score + final_score, retry_count))
 
             if retry_count == retry_cap:
                 continue
             for rejected_pair in rejected_pairs:
-                rejected_state, rejected_score = draw_pair(
-                    current, rejected_pair[0], rejected_pair[1], initial
-                )
+                try:
+                    rejected_state, rejected_score = draw_pair(
+                        current, rejected_pair[0], rejected_pair[1], initial
+                    )
+                except ValueError as exc:
+                    if not str(exc).startswith("deck class unavailable:"):
+                        raise
+                    continue
                 next_frontier.append((
                     rejected_state, score + rejected_score, retry_count + 1
                 ))
@@ -197,7 +207,11 @@ def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
                   language_logprob: Callable[[str, str], float] | None = None,
                   initial: dict[str, int] = DEFAULT_DECK,
                   retry_cap: int = 4, beam_width: int = 128):
-    """Viterbi-decode a concatenated glyph stream (ciphertext spaces removed).
+    """Viterbi-decode one continuous glyph stream (ciphertext spaces removed).
+
+    This is the low-level continuous-state decoder. For the pinned upstream
+    file format, call decode_lines() so each source line starts with a fresh
+    deck. Use decode_continuous_stream() when continuous depletion is intended.
 
     Returns the best Path or None. Glyph-token boundaries are inferred jointly
     with letters and finite-deck depletion. Original plaintext word spaces are
@@ -229,7 +243,12 @@ def decode_stream(glyph_stream: str, glyph_map: dict[str, str],
             for path in current_paths:
                 state = dict(zip(keys, path.state))
                 for candidate in unigrams.get(glyph, ()):
-                    post, deck_score = draw(state, candidate.table, initial)
+                    try:
+                        post, deck_score = draw(state, candidate.table, initial)
+                    except ValueError as exc:
+                        if not str(exc).startswith("deck class unavailable:"):
+                            raise
+                        continue
                     lp = path.score + deck_score + language_logprob(
                         path.last, candidate.letter
                     )
@@ -273,3 +292,29 @@ def _dedupe_paths(paths, keys):
         if previous is None or path.score > previous.score:
             best[identity] = path
     return list(best.values())
+
+def decode_continuous_stream(glyph_stream: str, glyph_map: dict[str, str],
+                             language_logprob: Callable[[str, str], float] | None = None,
+                             initial: dict[str, int] = DEFAULT_DECK,
+                             retry_cap: int = 4, beam_width: int = 128):
+    """Explicitly decode one continuous stream without line-boundary resets."""
+    return decode_stream(
+        glyph_stream, glyph_map, language_logprob, initial, retry_cap, beam_width
+    )
+
+
+def decode_lines(lines: Iterable[str], glyph_map: dict[str, str],
+                 language_logprob: Callable[[str, str], float] | None = None,
+                 initial: dict[str, int] = DEFAULT_DECK,
+                 retry_cap: int = 4, beam_width: int = 128) -> list[Path | None]:
+    """Decode encoder-style lines independently, resetting the deck per line.
+
+    The pinned upstream file driver calls its encoder once per input line;
+    each call initializes a fresh deck. Do not concatenate lines before
+    decoding. Each returned Path has a line-local score and final deck state.
+    """
+    return [
+        decode_stream(line, glyph_map, language_logprob, initial, retry_cap, beam_width)
+        for line in lines
+    ]
+

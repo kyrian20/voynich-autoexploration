@@ -6,7 +6,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research"))
 from naibbe_stateful_inverse import (
-    bigram_paths, build_catalog, decode_stream, draw_pair, load_glyph_map,
+    bigram_paths, build_catalog, decode_lines, decode_stream, draw_pair, load_glyph_map,
 )
 
 CLASSES = ("alpha", "beta1", "beta2", "beta3", "gamma1", "gamma2")
@@ -95,6 +95,69 @@ class StatefulInverseTests(unittest.TestCase):
         state, score = retried_twice[0]
         self.assertEqual(state, {"A": 0, "B": 0})
         self.assertAlmostEqual(score, math.log(0.125))
+
+
+    def test_decode_lines_resets_deck_for_each_input_line(self):
+        glyph_map = {}
+        for table_index, table in enumerate(CLASSES):
+            for letter_index, letter in enumerate(("a", "b")):
+                glyph_map[f"unigram_{table}_{letter}"] = f"U{table_index}{letter_index}"
+                glyph_map[f"prefix_{table}_{letter}"] = f"P{table_index}{letter_index}"
+                glyph_map[f"suffix_{table}_{letter}"] = f"S{table_index}{letter_index}"
+
+        _, accepted, _, _, _ = build_catalog(glyph_map)
+        target = next(
+            glyph for glyph, candidate in accepted.items()
+            if candidate.first_table == "alpha"
+            and candidate.second_table == "beta1"
+            and candidate.first_letter == "a"
+            and candidate.second_letter == "b"
+        )
+        initial = {table: 2 for table in CLASSES}
+        results = decode_lines(
+            [target, target], glyph_map, initial=initial,
+            retry_cap=0, beam_width=32,
+        )
+        self.assertEqual(len(results), 2)
+        self.assertTrue(all(result is not None for result in results))
+        self.assertEqual([result.text for result in results], ["ab", "ab"])
+        self.assertEqual(results[0].state, results[1].state)
+        self.assertEqual(results[0].score, results[1].score)
+
+
+    def test_line_decoder_resets_deck_where_continuous_stream_cannot(self):
+        glyph_map = {
+            "unigram_alpha_a": "ua",
+            "unigram_beta1_b": "ub",
+        }
+        initial = {table: 0 for table in CLASSES}
+        initial["alpha"] = 1
+        initial["beta1"] = 1
+        line_results = decode_lines(
+            ["ua", "ua"], glyph_map, initial=initial,
+            retry_cap=0, beam_width=8,
+        )
+        self.assertEqual([result.text for result in line_results], ["a", "a"])
+        # A single continuous stream depletes alpha on line one. The second
+        # alpha draw is impossible while beta1 remains, so that branch must
+        # be pruned and the complete stream must have no valid decoding.
+        self.assertIsNone(decode_stream(
+            "uaua", glyph_map, initial=initial,
+            retry_cap=0, beam_width=8,
+        ))
+
+    def test_unavailable_unigram_candidate_does_not_abort_valid_alternative(self):
+        glyph_map = {
+            "unigram_alpha_a": "u",
+            "unigram_beta1_b": "u",
+        }
+        initial = {table: 0 for table in CLASSES}
+        initial["beta1"] = 1
+        result = decode_stream(
+            "u", glyph_map, initial=initial, retry_cap=0, beam_width=8
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result.text, "b")
 
     def test_empty_stream_returns_empty_path(self):
         result = decode_stream("", {}, initial={"A": 1}, retry_cap=0)
