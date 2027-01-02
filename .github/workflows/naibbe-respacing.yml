@@ -21,3 +21,12 @@ jobs:
           python-version: "3.12"
       - name: Exhaustive respacing normalization tests
         run: python -m unittest discover -s tests -p "test_naibbe_respacing_exact.py" -v
+      - name: Record source and test hashes
+        run: |
+          sha256sum research/naibbe_respacing_exact.py tests/test_naibbe_respacing_exact.py > naibbe-respacing-exact.sha256
+          cat naibbe-respacing-exact.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: naibbe-respacing-exact-receipt
+          path: naibbe-respacing-exact.sha256
+          retention-days: 90
