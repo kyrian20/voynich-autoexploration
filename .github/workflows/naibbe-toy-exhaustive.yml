@@ -1,3 +1,4 @@
+# This PR is stacked on research/naibbe-respacing-prior so the inverse API exists.
 name: Naibbe tiny-deck exhaustive oracle
 on:
   pull_request:
